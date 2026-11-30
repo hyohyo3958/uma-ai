@@ -13,7 +13,7 @@ p,.note{color:var(--muted);font-size:13px;line-height:1.7}.card{background:var(-
 input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#101827;color:#fff;margin:7px 0 12px}
 label{font-size:13px;color:var(--muted)}.back{color:var(--gold);text-decoration:none;font-size:13px}
 .status{font-size:13px;min-height:22px;color:var(--green)}.warn{color:#f0c879}.bad{color:var(--red)}
-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table{width:100%;table-layout:auto;border-collapse:collapse;font-size:12.5px;margin:6px 0}th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;line-height:1.35}td.l{text-align:left;font-size:12px}.sub{color:var(--muted);font-size:11px}
 th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}.scroll{overflow-x:auto}
 .tag{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:1px 9px;font-size:11px;margin-left:6px}
 </style>
@@ -83,21 +83,21 @@ function go(){
       if(fin&&s!==fin){var u={};Object.keys(s.pm).concat(Object.keys(fin.pm)).forEach(function(k){u[k]=1;});
         var d=0;Object.keys(u).forEach(function(k){d+=Math.abs((s.pm[k]||0)-(fin.pm[k]||0));});tv=pct(d/2);}
       if(res&&s.pm[res.win_umaban]){wp=pct(s.pm[res.win_umaban]);ll=(-Math.log(s.pm[res.win_umaban])).toFixed(3);}
-      rows+="<tr><td>"+esc(s.time.slice(5))+(s.final?"（最終）":"")+"</td><td>"+(s.final?0:s.min)+"</td><td>"+s.n+"</td><td>"+s.ret.toFixed(3)+"</td><td>"+esc(s.horses[s.fav].name)+" "+s.horses[s.fav].odds+"</td><td>"+(tv||"-")+"</td><td>"+(wp||"-")+"</td><td>"+(ll||"-")+"</td></tr>";
+      rows+="<tr><td>"+esc(s.time.slice(8))+(s.final?" 最終":"")+"<br><span class='sub'>"+(s.final?"発走":s.min+"分前")+"</span></td><td>"+s.ret.toFixed(3)+"<br><span class='sub'>"+s.n+"頭</span></td><td class='l'>"+esc(s.horses[s.fav].name)+"<br><span class='sub'>"+s.horses[s.fav].odds+"倍</span></td><td>"+(tv||"-")+"</td><td>"+(wp||"-")+"</td></tr>";
       if(fin&&res&&s!==fin&&s.pm[res.win_umaban]){var b=bucket(s.min),A=agg[b]||(agg[b]={n:0,tv:0,ll:0,llf:0});
         A.n++;A.tv+=parseFloat(tv)/100;A.ll+=-Math.log(s.pm[res.win_umaban]);A.llf+=-Math.log(fin.pm[res.win_umaban]);}
     });
     if(fin&&res)complete++;
     var head=esc(R.date.slice(5))+" "+esc(R.venue)+esc(R.race)+"R "+esc(R.name);
     var rt=res?"結果：1着 "+esc(res.win_umaban)+"番 "+esc(res.win_name)+"（単勝"+esc(res.win_payout_yen)+"円・"+esc(res.win_popularity)+"番人気）":"<span class='warn'>結果の記録なし</span>";
-    html+="<div class='card'><h2>"+head+"</h2><p>"+rt+(fin?"":"　<span class='warn'>最終オッズの記録なし</span>")+"</p><div class='scroll'><table><tr><th>時点</th><th>発走前(分)</th><th>頭数</th><th>還元率</th><th>1番人気</th><th>最終とのずれ</th><th>勝ち馬の市場確率</th><th>勝ち馬log損失</th></tr>"+rows+"</table></div></div>";
+    html+="<div class='card'><h2>"+head+"</h2><p>"+rt+(fin?"":"　<span class='warn'>最終オッズの記録なし</span>")+"</p><div class='scroll'><table><tr><th>時点</th><th>還元率</th><th>1番人気</th><th>最終との<br>ずれ</th><th>勝ち馬の<br>確率</th></tr>"+rows+"</table></div></div>";
   });
   var sum="<div class='card'><h2>時点別のまとめ（最終オッズがあるレース）</h2>";
   var keys=ORDER.filter(function(b){return agg[b];});
   if(keys.length){
-    sum+="<div class='scroll'><table><tr><th>時点</th><th>件数</th><th>最終とのずれ（平均）</th><th>勝ち馬log損失（その時点）</th><th>同（最終）</th></tr>";
+    sum+="<div class='scroll'><table><tr><th>時点</th><th>件数</th><th>最終との<br>ずれ</th><th>損失<br>(その時点)</th><th>損失<br>(最終)</th></tr>";
     keys.forEach(function(b){var A=agg[b];sum+="<tr><td>"+b+"</td><td>"+A.n+"</td><td>"+pct(A.tv/A.n)+"</td><td>"+(A.ll/A.n).toFixed(3)+"</td><td>"+(A.llf/A.n).toFixed(3)+"</td></tr>";});
-    sum+="</table></div><p>最終とのずれ＝各時点の確率と最終の確率の差（全体の食い違い）。log損失は小さいほど、勝ち馬に高い確率をつけていた意味です。</p>";
+    sum+="</table></div><p>最終とのずれ＝各時点の確率と最終の確率の差（全体の食い違い）。損失（log損失）は小さいほど、勝ち馬に高い確率をつけていた意味です。レースごとの表の「勝ち馬の確率」は、その時点の市場が勝ち馬につけていた確率です。</p>";
   }else sum+="<p>最終オッズと結果がそろったレースがまだありません。</p>";
   sum+="<p class='warn'>対象は"+complete+"レースです。件数が少ないので傾向は言えません。目安は50〜100レースです。</p>";
   if(bad.length)sum+="<p class='bad'>還元率が0.75〜0.83から外れた記録（読み取りミスの疑い）：<br>"+bad.map(esc).join("<br>")+"</p>";
