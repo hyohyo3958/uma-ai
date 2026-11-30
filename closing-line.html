@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Quiet Odds - 購入時点オッズ検証</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#1b2638;--muted:#a9b5c7;--line:#344258;--gold:#e4b65e;--green:#65c99a;--red:#e57f7f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+main{max-width:820px;margin:auto;padding:22px 16px 48px}h1{font-size:23px;margin:0 0 8px}h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:16px 0 8px}
+p,.note{color:var(--muted);font-size:13px;line-height:1.7}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:14px 0}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#101827;color:#fff;margin:7px 0 12px}
+label{font-size:13px;color:var(--muted)}.back{color:var(--gold);text-decoration:none;font-size:13px}
+.status{font-size:13px;min-height:22px;color:var(--green)}.warn{color:#f0c879}.bad{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}.scroll{overflow-x:auto}
+.tag{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:1px 9px;font-size:11px;margin-left:6px}
+</style>
+</head>
+<body>
+<nav style="max-width:900px;margin:16px auto;padding:0 16px"><a class="back" href="./">← Quiet Oddsに戻る</a></nav>
+<main>
+<h1>購入時点オッズ検証<span class="tag">閲覧専用</span></h1>
+<p>手動で記録したオッズ（odds_master.csv）と結果（results.csv）を読み込み、時点ごとのオッズの動きを見るページです。選んだファイルはこの端末の中だけで処理し、保存も送信もしません。本番の予想や保存データには触りません。<br><span class="warn">回収率は未検証です。ここでの数字は記録の確認用で、成績の証明ではありません。</span></p>
+<div class="card">
+<label for="oddsCsv">オッズまとめ（odds_master.csv）</label>
+<input id="oddsCsv" type="file" accept=".csv,text/csv">
+<label for="resCsv">結果（results.csv）</label>
+<input id="resCsv" type="file" accept=".csv,text/csv">
+<div id="status" class="status" role="status">2つのCSVを選んでください。</div>
+</div>
+<div id="out"></div>
+</main>
+<script>
+(function(){
+"use strict";
+var oddsRows=null,resRows=null;
+function parseCsv(text){
+  text=text.replace(/^﻿/,"");var rows=[],row=[],cur="",q=false;
+  for(var i=0;i<text.length;i++){var c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+    else if(c==='"')q=true;else if(c===","){row.push(cur);cur="";}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cur);cur="";if(row.length>1||row[0]!=="")rows.push(row);row=[];}
+    else cur+=c;}
+  if(cur!==""||row.length){row.push(cur);rows.push(row);}
+  if(!rows.length)return[];var h=rows[0];
+  return rows.slice(1).map(function(r){var o={};h.forEach(function(k,i){o[k.trim()]=(r[i]||"").trim();});return o;});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function pct(x,d){return(x*100).toFixed(d==null?1:d)+"%";}
+function readFile(input,cb){var f=input.files&&input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){cb(parseCsv(String(r.result)));};r.readAsText(f,"utf-8");}
+document.getElementById("oddsCsv").addEventListener("change",function(e){readFile(e.target,function(r){oddsRows=r;go();});});
+document.getElementById("resCsv").addEventListener("change",function(e){readFile(e.target,function(r){resRows=r;go();});});
+function bucket(m){if(m===0)return"最終";if(m<=20)return"直前（〜20分前）";if(m<=60)return"30分前ごろ";if(m<=720)return"当日朝";return"前日";}
+var ORDER=["前日","当日朝","30分前ごろ","直前（〜20分前）","最終"];
+function go(){
+  var st=document.getElementById("status"),out=document.getElementById("out");
+  if(!oddsRows||!resRows){st.textContent=oddsRows||resRows?"もう1つのCSVも選んでください。":"2つのCSVを選んでください。";return;}
+  var races={};
+  oddsRows.forEach(function(r){
+    var key=r.race_date+"|"+r.venue+"|"+r.race;
+    var R=races[key]||(races[key]={date:r.race_date,venue:r.venue,race:r.race,name:r.race_name,snaps:{}});
+    var sk=r.snapshot_time;var S=R.snaps[sk]||(R.snaps[sk]={time:sk,min:Number(r.minutes_before),final:/最終/.test(r.note||""),horses:{}});
+    if(r.win_odds&&Number(r.win_odds)>0)S.horses[r.umaban]={name:r.name,odds:Number(r.win_odds)};
+  });
+  var results={};
+  resRows.forEach(function(r){results[r.race_date+"|"+r.venue+"|"+r.race]=r;});
+  var html="",agg={},complete=0,bad=[];
+  Object.keys(races).sort().forEach(function(key){
+    var R=races[key],res=results[key];
+    var snaps=Object.keys(R.snaps).map(function(k){return R.snaps[k];}).sort(function(a,b){return b.min-a.min;});
+    var fin=snaps.filter(function(s){return s.final;})[0];
+    snaps.forEach(function(s){
+      var ks=Object.keys(s.horses),sum=0;ks.forEach(function(k){sum+=1/s.horses[k].odds;});
+      s.n=ks.length;s.ret=sum?1/sum:0;s.pm={};ks.forEach(function(k){s.pm[k]=(1/s.horses[k].odds)/sum;});
+      var fav=ks.sort(function(a,b){return s.horses[a].odds-s.horses[b].odds;})[0];s.fav=fav;
+      if(s.ret<0.75||s.ret>0.83)bad.push(R.name+" "+s.time+"（還元率"+s.ret.toFixed(3)+"）");
+    });
+    var rows="";
+    snaps.forEach(function(s){
+      var tv="",wp="",ll="";
+      if(fin&&s!==fin){var u={};Object.keys(s.pm).concat(Object.keys(fin.pm)).forEach(function(k){u[k]=1;});
+        var d=0;Object.keys(u).forEach(function(k){d+=Math.abs((s.pm[k]||0)-(fin.pm[k]||0));});tv=pct(d/2);}
+      if(res&&s.pm[res.win_umaban]){wp=pct(s.pm[res.win_umaban]);ll=(-Math.log(s.pm[res.win_umaban])).toFixed(3);}
+      rows+="<tr><td>"+esc(s.time.slice(5))+(s.final?"（最終）":"")+"</td><td>"+(s.final?0:s.min)+"</td><td>"+s.n+"</td><td>"+s.ret.toFixed(3)+"</td><td>"+esc(s.horses[s.fav].name)+" "+s.horses[s.fav].odds+"</td><td>"+(tv||"-")+"</td><td>"+(wp||"-")+"</td><td>"+(ll||"-")+"</td></tr>";
+      if(fin&&res&&s!==fin&&s.pm[res.win_umaban]){var b=bucket(s.min),A=agg[b]||(agg[b]={n:0,tv:0,ll:0,llf:0});
+        A.n++;A.tv+=parseFloat(tv)/100;A.ll+=-Math.log(s.pm[res.win_umaban]);A.llf+=-Math.log(fin.pm[res.win_umaban]);}
+    });
+    if(fin&&res)complete++;
+    var head=esc(R.date.slice(5))+" "+esc(R.venue)+esc(R.race)+"R "+esc(R.name);
+    var rt=res?"結果：1着 "+esc(res.win_umaban)+"番 "+esc(res.win_name)+"（単勝"+esc(res.win_payout_yen)+"円・"+esc(res.win_popularity)+"番人気）":"<span class='warn'>結果の記録なし</span>";
+    html+="<div class='card'><h2>"+head+"</h2><p>"+rt+(fin?"":"　<span class='warn'>最終オッズの記録なし</span>")+"</p><div class='scroll'><table><tr><th>時点</th><th>発走前(分)</th><th>頭数</th><th>還元率</th><th>1番人気</th><th>最終とのずれ</th><th>勝ち馬の市場確率</th><th>勝ち馬log損失</th></tr>"+rows+"</table></div></div>";
+  });
+  var sum="<div class='card'><h2>時点別のまとめ（最終オッズがあるレース）</h2>";
+  var keys=ORDER.filter(function(b){return agg[b];});
+  if(keys.length){
+    sum+="<div class='scroll'><table><tr><th>時点</th><th>件数</th><th>最終とのずれ（平均）</th><th>勝ち馬log損失（その時点）</th><th>同（最終）</th></tr>";
+    keys.forEach(function(b){var A=agg[b];sum+="<tr><td>"+b+"</td><td>"+A.n+"</td><td>"+pct(A.tv/A.n)+"</td><td>"+(A.ll/A.n).toFixed(3)+"</td><td>"+(A.llf/A.n).toFixed(3)+"</td></tr>";});
+    sum+="</table></div><p>最終とのずれ＝各時点の確率と最終の確率の差（全体の食い違い）。log損失は小さいほど、勝ち馬に高い確率をつけていた意味です。</p>";
+  }else sum+="<p>最終オッズと結果がそろったレースがまだありません。</p>";
+  sum+="<p class='warn'>対象は"+complete+"レースです。件数が少ないので傾向は言えません。目安は50〜100レースです。</p>";
+  if(bad.length)sum+="<p class='bad'>還元率が0.75〜0.83から外れた記録（読み取りミスの疑い）：<br>"+bad.map(esc).join("<br>")+"</p>";
+  sum+="</div>";
+  out.innerHTML=sum+html;
+  st.textContent=Object.keys(races).length+"レースを読み込みました。";
+}
+})();
+</script>
+</body>
+</html>
