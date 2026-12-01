@@ -325,8 +325,9 @@ document.getElementById('runValueAi').addEventListener('click',async()=>{
     const inv=hs.reduce((t,h)=>t+(h.odds>0?1/h.odds:0),0);
     const pSum=hs.reduce((t,h)=>t+(h.valueAvailable?h.estimatedWinProbability:0),0);
     const head=r.key.replace(/\|/g,' / ').replace(/ \/ (\d+)$/,' / $1R');
-    const lines=hs.map(h=>'- '+(h.horseNo?h.horseNo+'番 ':'')+h.horse+'｜単勝'+(h.odds||'不明')+'倍'+(h.odds>0&&inv?'（市場の見立て'+pc((1/h.odds)/inv)+'）':'')+'｜アプリ点数 '+(h.score==null?'採点不可':h.score+'点')+'｜データ充足'+h.coverage+'%｜'+(h.valueAvailable?'アプリの勝率推定'+pc(h.estimatedWinProbability)+(pSum>0?'（全頭を合計100%に合わせ直すと'+pc(h.estimatedWinProbability/pSum)+'）':''):'勝率推定なし')+(h.valueCandidate?'｜Value候補':''));
-    return '【'+head+'】'+(pSum>1.05?'\n（アプリの勝率推定は馬ごとの目安で、全頭の合計が'+(pSum*100).toFixed(0)+'%になっています。そのまま確率として使わず、合わせ直した値を参考にしてください）':'')+'\n'+lines.join('\n');
+    const rows=hs.map((h,i)=>'| '+(i+1)+' | '+(h.horseNo||'—')+' | '+h.horse+' | '+(h.odds?h.odds+'倍':'不明')+' | '+(h.odds>0&&inv?pc((1/h.odds)/inv):'—')+' | '+(h.score==null?'採点不可':h.score+'点')+' | '+(h.valueAvailable&&pSum>0?pc(h.estimatedWinProbability/pSum):'—')+' | '+h.coverage+'% | '+(h.valueCandidate?'Value候補':'')+' |');
+    const note=pSum>0?'\n※アプリの勝率推定は馬ごとの目安で、全頭の合計が'+(pSum*100).toFixed(0)+'%になっています。下の表の「合わせ直し推定」は、合計を100%にそろえ直した値です。':'\n※勝率推定は出せていません（過去成績が足りない、またはオッズが揃っていません）。';
+    return '【'+head+'】'+note+'\n\n| 点数順 | 馬番 | 馬名 | 単勝 | 市場の見立て | アプリ点数 | 合わせ直し推定 | データ充足 | 印 |\n|---|---|---|---|---|---|---|---|---|\n'+rows.join('\n');
    }).join('\n\n');
    return 'JRAのレースについて、意見がほしいです。\n以下は私の予想アプリの点数と、単勝オッズです（アプリは検証中で、回収率は未検証です）。\n\n'+races+'\n\nお願いしたいこと:\n1. アプリの点数が高い馬について、点数とオッズが食い違う点（人気より点数が高い、など）を整理してください。\n2. 買う根拠になりそうな点と、不安材料を、それぞれ挙げてください。\n3. 分からないことや確認が必要なことは、分からないと書いてください。\n4. 馬の過去成績や血統などは、確かなものだけ書いてください。\n勝てる予想を求めているわけではなく、参考の意見がほしいです。';
   })();
