@@ -129,13 +129,30 @@
   }
 
   async function getStats() {
-    const rows = await getRows();
-    const races = new Set(rows.map(row => [
-      row["日付"] || row.date,
-      row["競馬場"] || row.venue,
-      row["レース番号"] || row.race_no
-    ].join("|")));
-    return { rowCount: rows.length, raceCount: races.size };
+    // 全件を一度にメモリへ読み込まず、1件ずつ数える（iPhoneのメモリ不足対策）。出力は従来と同じ。
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readonly");
+      const races = new Set();
+      let rowCount = 0;
+      const request = tx.objectStore(STORE).openCursor();
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        const row = cursor.value;
+        rowCount++;
+        races.add([
+          row["日付"] || row.date,
+          row["競馬場"] || row.venue,
+          row["レース番号"] || row.race_no
+        ].join("|"));
+        cursor.continue();
+      };
+      request.onerror = () => reject(request.error || new Error("保存済み履歴を数えられません。"));
+      tx.oncomplete = () => { db.close(); resolve({ rowCount, raceCount: races.size }); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error("保存済み履歴の読み込みに失敗しました。")); };
+      tx.onabort = () => { db.close(); reject(tx.error || new Error("保存済み履歴の読み込みが中断されました。")); };
+    });
   }
 
   async function importFiles(fileList) {
@@ -237,6 +254,38 @@
     return { added, totalRows: stats.rowCount, raceCount: stats.raceCount };
   }
 
+  // 1つの塊（chunk）だけを保存済み履歴に統合する。全履歴を読み込まず、行ごとに照合する。
+  async function mergeChunkIntoStore(rows) {
+    const incoming = new Map();
+    (rows || []).forEach(row => {
+      const id = row && (row.id || recordId(row));
+      if (!id) return;
+      incoming.set(id, mergeRows(incoming.get(id), Object.assign({}, row, { id })));
+    });
+    if (!incoming.size) return { added: 0, valid: 0 };
+    const db = await openDb();
+    let added = 0;
+    try {
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        const store = tx.objectStore(STORE);
+        incoming.forEach((row, id) => {
+          const req = store.get(id);
+          req.onsuccess = () => {
+            if (!req.result) added++;
+            const merged = mergeRows(req.result, row);
+            merged.id = id;
+            store.put(merged);
+          };
+        });
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error || new Error("履歴の保存に失敗しました。"));
+        tx.onabort = () => reject(tx.error || new Error("履歴の保存が中断されました。"));
+      });
+    } finally { db.close(); }
+    return { added, valid: incoming.size };
+  }
+
   function cloudApiUrl(key) {
     return "/api/data?key=" + encodeURIComponent(key);
   }
@@ -311,23 +360,32 @@
       throw new Error("クラウドのバックアップ情報が正しくありません。");
     }
 
-    const restored = [];
+    // 塊を1つずつ取得→保存→破棄する（全塊を同時にメモリへ載せない）。
+    let cloudRows = 0, added = 0, valid = 0;
     for (const key of manifest.chunks) {
       if (typeof key !== "string" || !key.startsWith(prefix) ||
           !/^data\/history-v1\/chunk-\d{4}\.json$/.test(key)) {
         throw new Error("バックアップ内のファイル指定が正しくありません。");
       }
       const response = await cloudRequest(cloudApiUrl(key));
-      const rows = await response.json();
+      let rows = await response.json();
       if (!Array.isArray(rows)) throw new Error("履歴ファイルの形式が正しくありません。");
-      restored.push(...rows);
+      cloudRows += rows.length;
+      const result = await mergeChunkIntoStore(rows);
+      added += result.added;
+      valid += result.valid;
+      rows = null;
     }
-    const result = await mergeRowsIntoStore(restored);
-    return Object.assign({
-      cloudRows: restored.length,
+    if (!valid) throw new Error("クラウドに有効な履歴データがありません。");
+    const stats = await getStats();
+    return {
+      cloudRows,
       chunkCount: manifest.chunks.length,
-      updatedAt: manifest.updatedAt
-    }, result);
+      updatedAt: manifest.updatedAt,
+      added,
+      totalRows: stats.rowCount,
+      raceCount: stats.raceCount
+    };
   }
 
   root.UMAIHistoryStore = {
