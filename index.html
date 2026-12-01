@@ -8,39 +8,111 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Quiet Odds">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>Quiet Odds - 競馬予想</title>
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Quiet Odds</title>
 <style>
-:root{color-scheme:dark;--bg:#101827;--panel:#1b2638;--muted:#a9b5c7;--line:#344258;--gold:#e4b65e;--green:#65c99a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
-main{max-width:520px;margin:auto;padding:20px 16px 40px}
-header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 20px}
-h1{font-size:27px;margin:0;letter-spacing:.04em}.brand{display:flex;align-items:center;gap:11px}.mark{width:46px;height:46px;flex:none;border-radius:13px;background:linear-gradient(145deg,#f1cf83,#c9943f);display:grid;place-items:center;box-shadow:0 4px 14px #0004}.mark svg{width:34px;height:34px;display:block}small,.muted{color:var(--muted)}
-.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;font-size:12px;color:var(--green)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
-h2{font-size:16px;margin:0 0 12px}
-label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
-select,input{width:100%;background:#111c2c;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px}
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-button{background:#26364d;color:#fff;border:1px solid var(--line);padding:12px 8px;border-radius:11px;font-size:14px}
-button.active{border-color:var(--gold);background:#463b28;color:#ffe0a1}
-.primary{width:100%;background:var(--gold);color:#1a1a1a;font-weight:700;border:0;margin-top:14px;padding:14px}
-.result{line-height:1.7;white-space:pre-line}
+:root{color-scheme:dark;--bg:#0b1220;--surface:#111c2d;--surface2:#17253a;--line:#26364d;--text:#f3f6fb;--muted:#93a3b8;--gold:#e7bd69;--gold2:#f5d994;--green:#6bd0a0;--red:#f08b83;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1c2b43 0,transparent 48%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:.01em}
+a{color:var(--gold2);text-decoration:none}.app{max-width:760px;margin:auto;padding:22px 16px 110px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}
+.mark{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:linear-gradient(145deg,#f4d58f,#b88738);display:grid;place-items:center;box-shadow:0 8px 28px #d5a74c33;border:1px solid #f8dfa2}.mark svg{width:34px;height:34px;display:block}
+.brand-name{font-size:21px;font-weight:850;letter-spacing:.12em}.brand-sub{font-size:9px;color:var(--muted);letter-spacing:.2em;margin-top:3px}
+.chip{border:1px solid var(--line);background:#111c2dcc;border-radius:999px;padding:8px 12px;color:var(--muted);font-size:11px;white-space:nowrap}
+.page-head{margin:6px 0 20px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.2em;font-weight:800}.page-head h1{font-size:clamp(24px,5vw,32px);margin:7px 0 6px}.page-head p{color:var(--muted);font-size:13px;margin:0;line-height:1.7}
+.grid{display:grid;gap:14px}.overview{grid-template-columns:1fr 1fr}.overview .wide{grid-column:1/-1}
+.panel,.card{background:linear-gradient(155deg,#17253a,#111b2b);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0;box-shadow:0 12px 30px #00000018}
+.grid .panel{margin:0}.panel-label{font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px}.panel-value{font-size:28px;font-weight:800;letter-spacing:-.03em;margin:12px 0 4px}.panel-foot{font-size:11px;color:var(--muted);line-height:1.6}.accent{color:var(--gold2)}
+h2{font-size:16px;margin:0 0 12px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 12px}.section-head h2{margin:0}
+.stat,.muted{font-size:12px;color:var(--muted);line-height:1.7}.stat{margin:6px 0}
+label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px}
+select,input{width:100%;background:#0d1626;color:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px}
+button{font:inherit;background:#22324a;color:#fff;border:1px solid #3a4c68;padding:12px 8px;border-radius:11px;font-size:14px;cursor:pointer}button:disabled{opacity:.5}
+.primary,.gold-btn{width:100%;background:linear-gradient(135deg,#f2d38d,#c69648);color:#1a1a1a;font-weight:800;border:0;margin-top:14px;padding:14px;border-radius:12px}
+.result{line-height:1.7;white-space:pre-line;font-size:13px;overflow-wrap:anywhere}
 .row{display:flex;justify-content:space-between;gap:12px;align-items:center}
-.stat{font-size:12px;color:var(--muted)}.horse{padding:10px 0;border-bottom:1px solid var(--line)}.horse:last-child{border:0}
-footer{font-size:12px;color:var(--muted);line-height:1.6;margin-top:18px}
+.pill{font-size:10px;border-radius:99px;padding:6px 9px;background:#1d342e;color:var(--green)}
+.link-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.link-row:last-child{border:0}.link-row strong{font-size:13px;display:block}.link-row a{white-space:nowrap}.link-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.5}
+.steps{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:10px}.steps li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;font-size:13px;line-height:1.6}.steps b{width:28px;height:28px;border-radius:9px;background:#2c2a22;color:var(--gold2);display:grid;place-items:center;font-size:13px}.steps small{display:block;color:var(--muted);font-size:11px}
+.callout{background:linear-gradient(110deg,#30291d,#1b2637 72%);border-color:#6c5937}
+details.panel>summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none}details.panel>summary::-webkit-details-marker{display:none}details.panel[open]>summary{margin-bottom:10px}
+.view{display:none}.view.active{display:block}
+.tabbar{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#0c1524ed;border-top:1px solid var(--line);backdrop-filter:blur(18px);padding:8px max(10px,calc((100vw - 560px)/2)) calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;gap:4px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:6px 4px;border:0;background:transparent;color:#7f91a8;font-size:10px}.tab .ico{font-size:19px;line-height:1.1}.tab.active{color:var(--gold2)}.tab.active .ico{filter:drop-shadow(0 0 7px #e7bd6977)}
+.footer-note{text-align:center;color:#65758b;font-size:10px;line-height:1.7;margin:26px 0 0}
+@media(max-width:420px){.overview{grid-template-columns:1fr}.panel-value{font-size:25px}}
 </style>
 </head>
 <body>
-<main>
-<header><div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path d="M10 34c4-2 6-6 7-11l-2-7 5 2 4-5 8 2 5 7-2 4 4 5-2 3-6-1-4-5-4 1-3 8H13z" fill="#101827"/><path d="M20 17l-3-6 7 3" fill="none" stroke="#101827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 20l4 2" stroke="#e4b65e" stroke-width="2" stroke-linecap="round"/></svg></span><div><h1>Quiet Odds</h1><small>MY PERSONAL RACING ASSISTANT</small></div></div><span class="pill">試作版</span></header>
-<div class="card"><h2>検証ツール</h2><p class="stat">最低出走数の比較バックテストはこちらから開けます。</p><a href="./minimum-starts-comparison.html" style="color:var(--gold)">最低出走数・比較バックテストを開く</a></div>
-<div class="card" id="liveDataCard">
-<div class="row"><h2>自動データ取得</h2><span class="pill" id="pipelineBadge">確認中</span></div>
-<p class="stat" id="pipelineMessage">最新の自動処理状況を確認しています。</p>
-<div id="weekendRaces" class="result muted">レース一覧はまだ登録されていません。</div>
-<p class="stat" style="margin-top:10px">データ未取得の項目は推測で補いません。出走表・オッズの自動取得はデータ提供元の利用条件を確認後に追加します。</p>
-<a href="https://www.jra.go.jp/keiba/calendar/" target="_blank" rel="noopener" style="color:var(--gold)">JRA公式開催日程を見る</a>
+<div class="app">
+<header class="topbar"><div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path fill="#172033" d="M11 39c3-4 5-8 6-13l-3-5 1-9 5 5 5-7 3 1-1 8 5 4 8 1-2 4-7 1-2 7 5 4-1 2H16z"/><path fill="#172033" d="M17 13 13 5l8 4 3-3 2 2-5 7z"/><path fill="#f4d58f" d="m29 22 5 2-5 1z"/><path fill="none" stroke="#172033" stroke-width="2.2" stroke-linecap="round" d="M9 37c-2 2-3 4-3 6m8-6-2 5m15-4 5 3"/></svg></div><div><div class="brand-name">QUIET ODDS</div><div class="brand-sub">PERSONAL RACING INTELLIGENCE</div></div></div><span class="chip">PERSONAL MODE</span></header>
+<section class="view active" id="home">
+<div class="page-head"><div class="eyebrow">DASHBOARD / HOME</div><h1>おかえりなさい。</h1><p>データと期待値から、狙うレースを見つけよう。</p></div>
+<div class="grid overview">
+<article class="panel wide"><div class="panel-label">分析の準備 <span class="accent" id="homeReadyTag">確認中</span></div><div class="panel-value" id="homeReady">確認中…</div><div class="panel-foot">出走表CSV（単勝オッズつき）を入れると分析できます。回収率は未検証で、結果の保証はありません。</div></article>
+<article class="panel"><div class="panel-label">保存済み過去データ</div><div class="panel-value"><span id="homeRows">—</span> <span style="font-size:13px;color:var(--muted)">頭分</span></div><div class="panel-foot"><span id="homeRaces">—</span> レース</div></article>
+<article class="panel"><div class="panel-label">購入時点オッズの記録</div><div class="panel-value" style="font-size:20px;margin-top:16px">検証ページへ</div><div class="panel-foot"><a href="./closing-line.html">記録を見る →</a></div></article>
+</div>
+<div class="panel callout"><h2>使い方</h2><ol class="steps">
+<li><b>1</b><div>過去成績を入れる<small>最初の1回だけ。「データ」タブで、CSVの取り込みかクラウドから復元します。</small></div></li>
+<li><b>2</b><div>出走表CSVを選ぶ<small>日付・競馬場・レース番号・馬名・単勝オッズを含むCSVです。</small></div></li>
+<li><b>3</b><div>分析して、AIに聞く<small>「予想」タブで分析し、結果をコピーしてAIに貼り付けます。</small></div></li>
+</ol><button class="gold-btn" data-open="predict">予想へ進む →</button></div>
+</section>
+<section class="view" id="predict">
+<div class="page-head"><div class="eyebrow">VALUE ENGINE</div><h1>予想</h1><p>過去成績と出走表を照合し、期待値のある馬を探します。結果は参考で、回収率は未検証です。</p></div>
+<div class="panel" id="valueAiCard"><h2>Value AI</h2>
+<label for="entryCsv">今回の出走表CSV（単勝オッズを含む）</label><input id="entryCsv" type="file" accept=".csv,text/csv">
+<button class="primary" id="runValueAi">Value AIで分析する</button>
+<button id="downloadEntryTemplate" style="width:100%;margin-top:8px">出走表CSVテンプレートを保存</button>
+<div id="valueAiResult" class="result muted" style="margin-top:12px">過去成績CSVと出走表CSVを選択してください。</div>
+<button id="copyForAi" style="width:100%;margin-top:8px" disabled>AIに聞く用にコピー（分析後に使えます）</button>
+<p class="stat" id="copyForAiStatus" role="status" style="margin-top:6px"></p>
+<p class="stat">出走表の列名例：日付,競馬場,レース番号,レース名,芝ダート,距離,馬場,馬番,馬名,騎手,単勝オッズ。期待値判定には同一レースの全出走馬の単勝オッズが必要です。</p>
+</div>
+<details class="panel"><summary>簡易CSV採点（上級者向け）</summary>
+<h2>レースデータ取り込み・穴馬スコア</h2>
+<p class="stat">手元のCSVを採点する機能です。自動で出走表やオッズを取得するものではありません。空欄は推測で埋めず、データ充足率に反映します。</p>
+<label for="csvFile">競馬データCSV</label><input id="csvFile" type="file" accept=".csv,text/csv">
+<button class="primary" id="rankCsv">読み込んだデータをランキング</button>
+<button id="downloadTemplate" style="width:100%;margin-top:8px">入力用CSVテンプレートを保存</button>
+<button id="exportScored" style="width:100%;margin-top:8px" disabled>採点結果CSVを保存</button>
+<div id="csvResult" class="result muted" style="margin-top:12px">CSVを選択してください。</div>
+<p class="stat">推奨列：レース,馬番,馬名,単勝オッズ,人気,能力(1〜5),近走(1〜5),展開適性(1〜5),コース適性(1〜5),騎手評価(1〜5)。馬番・人気・騎手評価は任意。近走は直近の成績を総合して1〜5で入力（5が好調）。旧6列CSVにも対応。</p>
+</details>
+</section>
+<section class="view" id="verify">
+<div class="page-head"><div class="eyebrow">PERFORMANCE LAB</div><h1>検証・成績</h1><p>購入時点のオッズの動きと、過去データでの検証を見ます。</p></div>
+<div class="panel"><div class="link-row"><div><strong>購入時点オッズ検証</strong><small>手動で記録したオッズと結果の比較（CSVを選んで表示）</small></div><a href="./closing-line.html">開く →</a></div>
+<div class="link-row"><div><strong>単勝ROI検証</strong><small>年別・時系列のバックテスト</small></div><a href="./roi-backtest.html">開く →</a></div>
+<div class="link-row"><div><strong>最低出走数の比較</strong><small>最低出走数ごとのバックテスト</small></div><a href="./minimum-starts-comparison.html">開く →</a></div></div>
+<div class="card">
+<h2>過去レース検証・回収率分析</h2>
+<p class="stat">保存済みの過去成績を日付順に分割し、前半60%だけで勝率校正、後半40%を未使用データとして検証します。未来の結果を学習に混ぜない方式です。</p>
+<button class="primary" id="runHistoricalBacktest" style="width:100%;margin-top:8px">2025年の時系列バックテストを実行</button>
+<div id="historicalBacktestResult" class="result muted" style="margin-top:12px">過去成績を読み込み、時系列で精度を検証します。</div>
+<button class="primary" id="runYearlyBacktest" style="width:100%;margin-top:8px">年度別バックテストを実行</button>
+<div id="yearlyBacktestResult" class="result muted" style="margin-top:12px">各年の成績を、前年までのデータだけで校正して比較します。</div>
+<button id="runNameHistoryDiagnostic" style="width:100%;margin-top:8px">履歴なし馬の名前照合を診断</button>
+<div id="nameHistoryDiagnosticResult" class="result muted" style="margin-top:12px">既存の名前照合は変更せず、表記ゆれで過去履歴が見つかる可能性だけを調べます。</div>
+<button id="runShortHistoryDiagnostic" style="width:100%;margin-top:8px">過去1〜2走の馬を年齢別に診断</button>
+<div id="shortHistoryDiagnosticResult" class="result muted" style="margin-top:12px">過去1〜2走の馬について、年齢と現在の採点可否を確認します。採点条件や配点は変更しません。</div>
+<p class="stat">採点結果CSVにレース後の着順と単勝払戻（100円あたり）を追記して読み込むと、上位評価馬の成績を検証します。</p>
+<label for="backtestFile">着順を追記したCSV</label><input id="backtestFile" type="file" accept=".csv,text/csv">
+<button class="primary" id="runBacktest">検証・回収率を計算</button>
+<div id="backtestResult" class="result muted" style="margin-top:12px">まず採点結果CSVを保存し、レース後に「着順」「単勝払戻(100円)」を入力してください。</div>
+</div>
+</section>
+<section class="view" id="data">
+<div class="page-head"><div class="eyebrow">DATA MANAGEMENT</div><h1>データ</h1><p>過去成績の取り込み、バックアップ、復元を行います。</p></div>
+<div class="panel"><h2>過去成績</h2>
+<label for="historyCsv">過去成績CSV（複数ファイルを選択）</label><input id="historyCsv" type="file" accept=".csv,text/csv" multiple>
+<label for="historyFolder">またはPDF変換ツールのoutputフォルダを選択</label><input id="historyFolder" type="file" accept=".csv,text/csv" webkitdirectory multiple>
+<p class="stat">all_results.csvだけでも取り込めます。個別CSVと重なっても自動で重複を除外します。</p>
+<button id="importHistoryFiles" style="width:100%;margin-top:8px">選択した履歴CSVを追加・保存</button>
+<button id="backupHistoryCloud" style="width:100%;margin-top:8px">過去成績を非公開クラウドへバックアップ</button>
+<button id="restoreHistoryCloud" style="width:100%;margin-top:8px">クラウドの過去成績をこの端末に追加</button>
+<p class="stat" id="cloudHistoryStatus" role="status" style="margin-top:8px">クラウドバックアップ：未実行</p>
+<p class="stat" id="historyStoreStatus" style="margin-top:8px">保存済みの過去成績を確認しています…</p>
 </div>
 <div class="card" id="cloudApiCard">
 <h2>非公開データサーバー接続</h2>
@@ -48,6 +120,24 @@ footer{font-size:12px;color:var(--muted);line-height:1.6;margin-top:18px}
 <button id="checkCloudApi" style="width:100%">Cloudflare APIに接続</button>
 <p class="stat" id="cloudApiStatus" role="status" style="margin-top:10px">未確認</p>
 </div>
+<div class="card" id="liveDataCard">
+<div class="row"><h2>自動データ取得</h2><span class="pill" id="pipelineBadge">確認中</span></div>
+<p class="stat" id="pipelineMessage">最新の自動処理状況を確認しています。</p>
+<div id="weekendRaces" class="result muted">レース一覧はまだ登録されていません。</div>
+<p class="stat" style="margin-top:10px">データ未取得の項目は推測で補いません。出走表・オッズの自動取得はデータ提供元の利用条件を確認後に追加します。</p>
+<a href="https://www.jra.go.jp/keiba/calendar/" target="_blank" rel="noopener" style="color:var(--gold)">JRA公式開催日程を見る</a>
+</div>
+</section>
+<p class="footer-note">個人用の補助ツールです。AIの予想や回収率は保証されません。回収率は未検証です。馬券購入は無理のない範囲で。</p>
+</div>
+<nav class="tabbar" aria-label="メインナビゲーション">
+<button class="tab active" data-tab="home"><span class="ico">⌂</span>ホーム</button>
+<button class="tab" data-tab="predict"><span class="ico">♞</span>予想</button>
+<button class="tab" data-tab="verify"><span class="ico">▥</span>検証・成績</button>
+<button class="tab" data-tab="data"><span class="ico">▦</span>データ</button>
+</nav>
+<div id="legacyPrototype" hidden>
+<!-- 動作しない試作機能。画面からは外しているが、既存スクリプトが参照するため非表示で残している。 -->
 <div class="card">
 <h2>レース設定</h2>
 <label for="race">開催・レース</label>
@@ -79,52 +169,6 @@ footer{font-size:12px;color:var(--muted);line-height:1.6;margin-top:18px}
 <button class="primary" id="scan">おすすめレースを探す</button>
 <div id="scanResult" class="result muted" style="margin-top:12px">条件を選んでスカウターを実行してください。</div>
 </div>
-
-<div class="card" id="valueAiCard">
-<h2>Value AI・過去成績から穴馬を発掘</h2>
-<p class="stat">JRA年度別成績PDFから作った過去成績CSVと、今回の出走表CSVを読み込みます。過去成績から直近成績・コース・距離・馬場・騎手を採点し、時系列検証で勝率を校正します。</p>
-<label for="historyCsv">過去成績CSV（複数ファイルを選択）</label><input id="historyCsv" type="file" accept=".csv,text/csv" multiple>
-<label for="historyFolder">またはPDF変換ツールのoutputフォルダを選択</label><input id="historyFolder" type="file" accept=".csv,text/csv" webkitdirectory multiple>
-<p class="stat">all_results.csvだけでも取り込めます。個別CSVと重なっても自動で重複を除外します。</p>
-<button id="importHistoryFiles" style="width:100%;margin-top:8px">選択した履歴CSVを追加・保存</button>
-<button id="backupHistoryCloud" style="width:100%;margin-top:8px">過去成績を非公開クラウドへバックアップ</button>
-<button id="restoreHistoryCloud" style="width:100%;margin-top:8px">クラウドの過去成績をこの端末に追加</button>
-<p class="stat" id="cloudHistoryStatus" role="status" style="margin-top:8px">クラウドバックアップ：未実行</p>
-<p class="stat" id="historyStoreStatus" style="margin-top:8px">保存済みの過去成績を確認しています…</p>
-<label for="entryCsv">今回の出走表CSV（単勝オッズを含む）</label><input id="entryCsv" type="file" accept=".csv,text/csv">
-<button class="primary" id="runValueAi">Value AIで分析する</button>
-<button id="downloadEntryTemplate" style="width:100%;margin-top:8px">出走表CSVテンプレートを保存</button>
-<div id="valueAiResult" class="result muted" style="margin-top:12px">過去成績CSVと出走表CSVを選択してください。</div>
-<button id="copyForAi" style="width:100%;margin-top:8px" disabled>AIに聞く用にコピー（分析後に使えます）</button>
-<p class="stat" id="copyForAiStatus" role="status" style="margin-top:6px"></p>
-<p class="stat">出走表の列名例：日付,競馬場,レース番号,レース名,芝ダート,距離,馬場,馬番,馬名,騎手,単勝オッズ。期待値判定には同一レースの全出走馬の単勝オッズが必要です。</p>
-</div>
-<div class="card">
-<h2>レースデータ取り込み・穴馬スコア</h2>
-<p class="stat">手元のCSVを採点する機能です。自動で出走表やオッズを取得するものではありません。空欄は推測で埋めず、データ充足率に反映します。</p>
-<label for="csvFile">競馬データCSV</label><input id="csvFile" type="file" accept=".csv,text/csv">
-<button class="primary" id="rankCsv">読み込んだデータをランキング</button>
-<button id="downloadTemplate" style="width:100%;margin-top:8px">入力用CSVテンプレートを保存</button>
-<button id="exportScored" style="width:100%;margin-top:8px" disabled>採点結果CSVを保存</button>
-<div id="csvResult" class="result muted" style="margin-top:12px">CSVを選択してください。</div>
-<p class="stat">推奨列：レース,馬番,馬名,単勝オッズ,人気,能力(1〜5),近走(1〜5),展開適性(1〜5),コース適性(1〜5),騎手評価(1〜5)。馬番・人気・騎手評価は任意。近走は直近の成績を総合して1〜5で入力（5が好調）。旧6列CSVにも対応。</p>
-</div>
-<div class="card">
-<h2>過去レース検証・回収率分析</h2>
-<p class="stat">保存済みの過去成績を日付順に分割し、前半60%だけで勝率校正、後半40%を未使用データとして検証します。未来の結果を学習に混ぜない方式です。</p>
-<button class="primary" id="runHistoricalBacktest" style="width:100%;margin-top:8px">2025年の時系列バックテストを実行</button>
-<div id="historicalBacktestResult" class="result muted" style="margin-top:12px">過去成績を読み込み、時系列で精度を検証します。</div>
-<button class="primary" id="runYearlyBacktest" style="width:100%;margin-top:8px">年度別バックテストを実行</button>
-<div id="yearlyBacktestResult" class="result muted" style="margin-top:12px">各年の成績を、前年までのデータだけで校正して比較します。</div>
-<button id="runNameHistoryDiagnostic" style="width:100%;margin-top:8px">履歴なし馬の名前照合を診断</button>
-<div id="nameHistoryDiagnosticResult" class="result muted" style="margin-top:12px">既存の名前照合は変更せず、表記ゆれで過去履歴が見つかる可能性だけを調べます。</div>
-<button id="runShortHistoryDiagnostic" style="width:100%;margin-top:8px">過去1〜2走の馬を年齢別に診断</button>
-<div id="shortHistoryDiagnosticResult" class="result muted" style="margin-top:12px">過去1〜2走の馬について、年齢と現在の採点可否を確認します。採点条件や配点は変更しません。</div>
-<p class="stat">採点結果CSVにレース後の着順と単勝払戻（100円あたり）を追記して読み込むと、上位評価馬の成績を検証します。</p>
-<label for="backtestFile">着順を追記したCSV</label><input id="backtestFile" type="file" accept=".csv,text/csv">
-<button class="primary" id="runBacktest">検証・回収率を計算</button>
-<div id="backtestResult" class="result muted" style="margin-top:12px">まず採点結果CSVを保存し、レース後に「着順」「単勝払戻(100円)」を入力してください。</div>
-</div>
 <div class="card">
 <h2>成績メモ</h2>
 <div class="row"><span class="muted">購入額合計</span><strong id="spent">¥0</strong></div>
@@ -133,8 +177,7 @@ footer{font-size:12px;color:var(--muted);line-height:1.6;margin-top:18px}
 <button id="save">今回の記録を保存</button>
 <p class="stat" id="history">記録：0件</p>
 </div>
-<footer>これは画面と操作を確認するための試作版です。実際の予想には、出走表・過去成績・オッズ等の正規利用可能なデータ連携が必要です。AIの予想や回収率は保証されません。馬券購入は無理のない範囲で。</footer>
-</main>
+</div>
 <script src="./value-model.js"></script>
 <script src="./history-store.js"></script>
 <script>
@@ -545,5 +588,33 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
  }
 })();
 </script>
-
+<script>
+(function(){
+ var ids=['home','predict','verify','data'];
+ function show(id){
+  if(ids.indexOf(id)<0)id='home';
+  document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active',v.id===id);});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.tab===id);});
+  try{history.replaceState(null,'','#'+id);}catch(e){}
+  window.scrollTo(0,0);
+ }
+ document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){show(t.dataset.tab);});});
+ document.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();show(b.dataset.open);});});
+ show((location.hash||'').replace('#','')||'home');
+ // ホームの数字：保存済み履歴の件数（履歴の取り込み・復元のたびに更新）
+ function refreshHome(){
+  if(!window.UMAIHistoryStore)return;
+  UMAIHistoryStore.getStats().then(function(s){
+   document.getElementById('homeRows').textContent=Number(s.rowCount).toLocaleString('ja-JP');
+   document.getElementById('homeRaces').textContent=Number(s.raceCount).toLocaleString('ja-JP');
+   var ok=s.rowCount>0;
+   document.getElementById('homeReady').textContent=ok?'分析できます':'過去成績を入れてください';
+   document.getElementById('homeReadyTag').textContent=ok?'READY':'SETUP';
+  }).catch(function(){document.getElementById('homeReady').textContent='状態を確認できません';});
+ }
+ refreshHome();
+ var hs=document.getElementById('historyStoreStatus');
+ if(hs&&window.MutationObserver)new MutationObserver(function(){refreshHome();}).observe(hs,{childList:true,characterData:true,subtree:true});
+})();
+</script>
 </body></html>
