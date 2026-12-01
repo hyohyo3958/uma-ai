@@ -268,9 +268,10 @@ document.getElementById('runValueAi').addEventListener('click',async()=>{
   const details=results.map((r,i)=>{
    const candidates=r.horses.filter(h=>h.valueCandidate);
    const sorted=[...r.horses].sort((a,b)=>(b.score??-1)-(a.score??-1));
-   return (i+1)+'. '+r.key.replace(/\|/g,' / ')+'｜Value候補 '+candidates.length+'頭\n'+sorted.map(h=>{
+   const pSum=r.horses.reduce((t,h)=>t+(h.valueAvailable?h.estimatedWinProbability:0),0);
+   return (i+1)+'. '+r.key.replace(/\|/g,' / ')+'｜Value候補 '+candidates.length+'頭'+(pSum>0?'｜勝率推定の合計 '+(pSum*100).toFixed(0)+'%'+(pSum>1.05?'（100%超：下の「合わせ直し」を参考に）':''):'')+'\n'+sorted.map(h=>{
     const e=h.evidence||{},proof='近走'+e.recentStarts+'走・同場'+e.courseStarts+'走・同距離'+e.distanceStarts+'走';
-    const value=h.valueAvailable?'勝率推定'+(h.estimatedWinProbability*100).toFixed(1)+'% / 市場比'+(h.valueEdge*100).toFixed(1)+'pt':'期待値判定不可（'+(h.valueReason||'データ不足')+'）';
+    const value=h.valueAvailable?'勝率推定'+(h.estimatedWinProbability*100).toFixed(1)+'% / 市場比'+(h.valueEdge*100).toFixed(1)+'pt'+(pSum>0&&h.odds>0?'｜合わせ直し'+(h.estimatedWinProbability/pSum*100).toFixed(1)+'%・期待値'+(h.estimatedWinProbability/pSum*h.odds).toFixed(2):''):'期待値判定不可（'+(h.valueReason||'データ不足')+'）';
     return '  '+(h.horseNo?h.horseNo+'番 ':'')+h.horse+'｜'+(h.score==null?'採点不可':h.score+'点')+'｜充足'+h.coverage+'%｜'+proof+'｜'+value+(h.valueCandidate?' ★Value候補':'');
    }).join('\n');
   }).join('\n\n');
@@ -279,16 +280,17 @@ document.getElementById('runValueAi').addEventListener('click',async()=>{
    const races=results.map(r=>{
     const hs=[...r.horses].sort((x,y)=>(y.score??-1)-(x.score??-1));
     const inv=hs.reduce((t,h)=>t+(h.odds>0?1/h.odds:0),0);
+    const pSum=hs.reduce((t,h)=>t+(h.valueAvailable?h.estimatedWinProbability:0),0);
     const head=r.key.replace(/\|/g,' / ').replace(/ \/ (\d+)$/,' / $1R');
-    const lines=hs.map(h=>'- '+(h.horseNo?h.horseNo+'番 ':'')+h.horse+'｜単勝'+(h.odds||'不明')+'倍'+(h.odds>0&&inv?'（市場の見立て'+pc((1/h.odds)/inv)+'）':'')+'｜アプリ点数 '+(h.score==null?'採点不可':h.score+'点')+'｜データ充足'+h.coverage+'%｜'+(h.valueAvailable?'アプリの勝率推定'+pc(h.estimatedWinProbability):'勝率推定なし')+(h.valueCandidate?'｜Value候補':''));
-    return '【'+head+'】\n'+lines.join('\n');
+    const lines=hs.map(h=>'- '+(h.horseNo?h.horseNo+'番 ':'')+h.horse+'｜単勝'+(h.odds||'不明')+'倍'+(h.odds>0&&inv?'（市場の見立て'+pc((1/h.odds)/inv)+'）':'')+'｜アプリ点数 '+(h.score==null?'採点不可':h.score+'点')+'｜データ充足'+h.coverage+'%｜'+(h.valueAvailable?'アプリの勝率推定'+pc(h.estimatedWinProbability)+(pSum>0?'（全頭を合計100%に合わせ直すと'+pc(h.estimatedWinProbability/pSum)+'）':''):'勝率推定なし')+(h.valueCandidate?'｜Value候補':''));
+    return '【'+head+'】'+(pSum>1.05?'\n（アプリの勝率推定は馬ごとの目安で、全頭の合計が'+(pSum*100).toFixed(0)+'%になっています。そのまま確率として使わず、合わせ直した値を参考にしてください）':'')+'\n'+lines.join('\n');
    }).join('\n\n');
    return 'JRAのレースについて、意見がほしいです。\n以下は私の予想アプリの点数と、単勝オッズです（アプリは検証中で、回収率は未検証です）。\n\n'+races+'\n\nお願いしたいこと:\n1. アプリの点数が高い馬について、点数とオッズが食い違う点（人気より点数が高い、など）を整理してください。\n2. 買う根拠になりそうな点と、不安材料を、それぞれ挙げてください。\n3. 分からないことや確認が必要なことは、分からないと書いてください。\n4. 馬の過去成績や血統などは、確かなものだけ書いてください。\n勝てる予想を求めているわけではなく、参考の意見がほしいです。';
   })();
   document.getElementById('copyForAi').disabled=false;
   document.getElementById('copyForAi').textContent='AIに聞く用にコピー';
   document.getElementById('copyForAiStatus').textContent='';
-  out.textContent=summary+'\n\n'+(calibration.ready?'':'※校正データ不足のため、今回は能力・適性スコアのみ表示します。')+'\n\n'+details+'\n\n※暫定モデルです。回収率を保証するものではありません。時系列の別期間検証が必要です。';
+  out.textContent=summary+'\n\n'+(calibration.ready?'':'※校正データ不足のため、今回は能力・適性スコアのみ表示します。')+'\n\n'+details+'\n\n※暫定モデルです。回収率を保証するものではありません。時系列の別期間検証が必要です。\n※勝率推定は「その点数の馬が過去に勝った割合」を当てはめた値で、同じレースの他の馬を見ていません。強い馬が多いレースでは合計が100%を超えます。「合わせ直し」は合計を100%にそろえ直した参考値です。人気薄ほど期待値が大きく出やすいので、特に注意してください。';
  }catch(error){out.textContent='分析できませんでした：'+error.message;}
 });
 
