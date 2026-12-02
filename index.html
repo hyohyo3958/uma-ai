@@ -47,9 +47,9 @@ details.panel>summary{cursor:pointer;font-weight:700;font-size:14px;list-style:n
 <div class="app">
 <header class="topbar"><div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path fill="#172033" d="M11 39c3-4 5-8 6-13l-3-5 1-9 5 5 5-7 3 1-1 8 5 4 8 1-2 4-7 1-2 7 5 4-1 2H16z"/><path fill="#172033" d="M17 13 13 5l8 4 3-3 2 2-5 7z"/><path fill="#f4d58f" d="m29 22 5 2-5 1z"/><path fill="none" stroke="#172033" stroke-width="2.2" stroke-linecap="round" d="M9 37c-2 2-3 4-3 6m8-6-2 5m15-4 5 3"/></svg></div><div><div class="brand-name">QUIET ODDS</div><div class="brand-sub">PERSONAL RACING INTELLIGENCE</div></div></div><span class="chip">PERSONAL MODE</span></header>
 <section class="view active" id="home">
-<div class="page-head"><div class="eyebrow">DASHBOARD / HOME</div><h1>おかえりなさい。</h1><p>データと期待値から、狙うレースを見つけよう。</p></div>
+<div class="page-head"><div class="eyebrow">DASHBOARD / HOME</div><h1>おかえりなさい。</h1><p>データから、点数の高い馬を見つけよう。</p></div>
 <div class="grid overview">
-<article class="panel wide"><div class="panel-label">分析の準備 <span class="accent" id="homeReadyTag">確認中</span></div><div class="panel-value" id="homeReady">確認中…</div><div class="panel-foot">出走表CSV（単勝オッズつき）を入れると分析できます。回収率は未検証で、結果の保証はありません。</div></article>
+<article class="panel wide"><div class="panel-label">分析の準備 <span class="accent" id="homeReadyTag">確認中</span></div><div class="panel-value" id="homeReady">確認中…</div><div class="panel-foot">出走表CSV（単勝オッズつき）を入れると分析できます。過去検証では回収率は100%未満でした。結果の保証はありません。</div></article>
 <article class="panel"><div class="panel-label">保存済み過去データ</div><div class="panel-value"><span id="homeRows">—</span> <span style="font-size:13px;color:var(--muted)">頭分</span></div><div class="panel-foot"><span id="homeRaces">—</span> レース</div></article>
 <article class="panel"><div class="panel-label">購入時点オッズの記録</div><div class="panel-value" style="font-size:20px;margin-top:16px">検証ページへ</div><div class="panel-foot"><a href="./closing-line.html">記録を見る →</a></div></article>
 </div>
@@ -60,7 +60,7 @@ details.panel>summary{cursor:pointer;font-weight:700;font-size:14px;list-style:n
 </ol><button class="gold-btn" data-open="predict">予想へ進む →</button></div>
 </section>
 <section class="view" id="predict">
-<div class="page-head"><div class="eyebrow">VALUE ENGINE</div><h1>予想</h1><p>過去成績と出走表を照合し、期待値のある馬を探します。結果は参考で、回収率は未検証です。</p></div>
+<div class="page-head"><div class="eyebrow">VALUE ENGINE</div><h1>予想</h1><p>過去成績と出走表を照合し、点数の高い馬を探します。結果は参考で、点数で買っても回収率は100%を超えませんでした。</p></div>
 <div class="panel" id="valueAiCard"><h2>Value AI</h2>
 <label for="entryCsv">今回の出走表CSV（単勝オッズを含む）</label><input id="entryCsv" type="file" accept=".csv,text/csv">
 <button class="primary" id="runValueAi">Value AIで分析する</button>
@@ -68,7 +68,7 @@ details.panel>summary{cursor:pointer;font-weight:700;font-size:14px;list-style:n
 <div id="valueAiResult" class="result muted" style="margin-top:12px">過去成績CSVと出走表CSVを選択してください。</div>
 <button id="copyForAi" style="width:100%;margin-top:8px" disabled>AIに聞く用にコピー（分析後に使えます）</button>
 <p class="stat" id="copyForAiStatus" role="status" style="margin-top:6px"></p>
-<p class="stat">出走表の列名例：日付,競馬場,レース番号,レース名,芝ダート,距離,馬場,馬番,馬名,騎手,単勝オッズ。期待値判定には同一レースの全出走馬の単勝オッズが必要です。</p>
+<p class="stat">出走表の列名例：日付,競馬場,レース番号,レース名,芝ダート,距離,馬場,馬番,馬名,騎手,単勝オッズ。単勝オッズは同一レースの全出走馬分を入れてください。</p>
 </div>
 <details class="panel"><summary>簡易CSV採点（上級者向け）</summary>
 <h2>レースデータ取り込み・穴馬スコア</h2>
@@ -305,32 +305,22 @@ document.getElementById('runValueAi').addEventListener('click',async()=>{
   const results=[];
   groups.forEach((horses,key)=>results.push({key,horses:UMAIValueModel.evaluateRaceValue(horses,calibration)}));
   results.sort((a,b)=>{
-   const av=a.horses.filter(h=>h.valueCandidate).length,bv=b.horses.filter(h=>h.valueCandidate).length;
-   return bv-av||(Math.max(...b.horses.map(h=>h.score??-1))-Math.max(...a.horses.map(h=>h.score??-1)));
+   return (Math.max(...b.horses.map(h=>h.score??-1))-Math.max(...a.horses.map(h=>h.score??-1)));
   });
+  const topSet=r=>new Set([...r.horses].filter(h=>h.score!=null).sort((x,y)=>y.score-x.score).slice(0,3));
   const summary='過去成績：'+history.rows.length.toLocaleString('ja-JP')+'頭分 / '+history.raceCount.toLocaleString('ja-JP')+'レース（重複除外済み）\n出走表：'+entrants.length+'頭 / '+groups.size+'レース\n勝率校正：'+(calibration.ready?'完了（'+calibration.sampleCount+'サンプル）':'未完了（'+calibration.sampleCount+'サンプル・200必要）');
-  const details=results.map((r,i)=>{
-   const candidates=r.horses.filter(h=>h.valueCandidate);
-   const sorted=[...r.horses].sort((a,b)=>(b.score??-1)-(a.score??-1));
-   const pSum=r.horses.reduce((t,h)=>t+(h.valueAvailable?h.estimatedWinProbability:0),0);
-   return (i+1)+'. '+r.key.replace(/\|/g,' / ')+'｜Value候補 '+candidates.length+'頭'+(pSum>0?'｜勝率推定の合計 '+(pSum*100).toFixed(0)+'%'+(pSum>1.05?'（100%超：下の「合わせ直し」を参考に）':''):'')+'\n'+sorted.map(h=>{
-    const e=h.evidence||{},proof='近走'+e.recentStarts+'走・同場'+e.courseStarts+'走・同距離'+e.distanceStarts+'走';
-    const value=h.valueAvailable?'勝率推定'+(h.estimatedWinProbability*100).toFixed(1)+'% / 市場比'+(h.valueEdge*100).toFixed(1)+'pt'+(pSum>0&&h.odds>0?'｜合わせ直し'+(h.estimatedWinProbability/pSum*100).toFixed(1)+'%・期待値'+(h.estimatedWinProbability/pSum*h.odds).toFixed(2):''):'期待値判定不可（'+(h.valueReason||'データ不足')+'）';
-    return '  '+(h.horseNo?h.horseNo+'番 ':'')+h.horse+'｜'+(h.score==null?'採点不可':h.score+'点')+'｜充足'+h.coverage+'%｜'+proof+'｜'+value+(h.valueCandidate?' ★Value候補':'');
-   }).join('\n');
-  }).join('\n\n');
+  const details='';
   window.__umaAiText=(function(){
    const pc=x=>(x*100).toFixed(1)+'%';
    const races=results.map(r=>{
     const hs=[...r.horses].sort((x,y)=>(y.score??-1)-(x.score??-1));
     const inv=hs.reduce((t,h)=>t+(h.odds>0?1/h.odds:0),0);
-    const pSum=hs.reduce((t,h)=>t+(h.valueAvailable?h.estimatedWinProbability:0),0);
     const head=r.key.replace(/\|/g,' / ').replace(/ \/ (\d+)$/,' / $1R');
-    const rows=hs.map((h,i)=>'| '+(i+1)+' | '+(h.horseNo||'—')+' | '+h.horse+' | '+(h.odds?h.odds+'倍':'不明')+' | '+(h.odds>0&&inv?pc((1/h.odds)/inv):'—')+' | '+(h.score==null?'採点不可':h.score+'点')+' | '+(h.valueAvailable&&pSum>0?pc(h.estimatedWinProbability/pSum):'—')+' | '+h.coverage+'% | '+(h.valueCandidate?'Value候補':'')+' |');
-    const note=pSum>0?'\n※アプリの勝率推定は馬ごとの目安で、全頭の合計が'+(pSum*100).toFixed(0)+'%になっています。下の表の「合わせ直し推定」は、合計を100%にそろえ直した値です。':'\n※勝率推定は出せていません（過去成績が足りない、またはオッズが揃っていません）。';
-    return '【'+head+'】'+note+'\n\n| 点数順 | 馬番 | 馬名 | 単勝 | 市場の見立て | アプリ点数 | 合わせ直し推定 | データ充足 | 印 |\n|---|---|---|---|---|---|---|---|---|\n'+rows.join('\n');
+    const top=topSet(r);
+    const rows=hs.map(h=>'| '+(h.horseNo||'—')+' | '+h.horse+' | '+(h.odds?h.odds+'倍':'不明')+' | '+(h.odds>0&&inv?pc((1/h.odds)/inv):'—')+' | '+(h.score==null?'採点不可':h.score+'点')+' | '+h.coverage+'% | '+(top.has(h)?'点数上位':'')+' |');
+    return '【'+head+'】\n\n| 馬番 | 馬名 | 単勝 | 市場の見立て | アプリ点数 | データ充足 | 印 |\n|---|---|---|---|---|---|---|\n'+rows.join('\n');
    }).join('\n\n');
-   return 'JRAのレースについて、意見がほしいです。\n以下は私の予想アプリの点数と、単勝オッズです（アプリは検証中で、回収率は未検証です）。\n\n'+races+'\n\nお願いしたいこと:\n1. アプリの点数が高い馬について、点数とオッズが食い違う点（人気より点数が高い、など）を整理してください。\n2. 買う根拠になりそうな点と、不安材料を、それぞれ挙げてください。\n3. 分からないことや確認が必要なことは、分からないと書いてください。\n4. 馬の過去成績や血統などは、確かなものだけ書いてください。\n勝てる予想を求めているわけではなく、参考の意見がほしいです。';
+   return 'JRAのレースについて、意見がほしいです。\n以下は私の予想アプリの点数と、単勝オッズです（点数は参考用です。過去データの検証では、点数で選んで買っても回収率はマイナスでした。表は点数の高い順です）。\n\n'+races+'\n\nお願いしたいこと:\n1. アプリの点数が高い馬について、点数とオッズが食い違う点（人気より点数が高い、など）を整理してください。\n2. 買う根拠になりそうな点と、不安材料を、それぞれ挙げてください。\n3. 分からないことや確認が必要なことは、分からないと書いてください。\n4. 馬の過去成績や血統などは、確かなものだけ書いてください。\n勝てる予想を求めているわけではなく、参考の意見がほしいです。';
   })();
   document.getElementById('copyForAi').disabled=false;
   document.getElementById('copyForAi').textContent='AIに聞く用にコピー';
@@ -338,19 +328,16 @@ document.getElementById('runValueAi').addEventListener('click',async()=>{
   const E=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const sumHtml='<div class="vsum">'+summary.split('\n').map(E).join('<br>')+(calibration.ready?'':'<br>※校正データ不足のため、今回は能力・適性スコアのみ表示します。')+'</div>';
   const raceHtml=results.map(r=>{
-   const cands=r.horses.filter(h=>h.valueCandidate).length;
-   const pSum=r.horses.reduce((t,h)=>t+(h.valueAvailable?h.estimatedWinProbability:0),0);
+   const top=topSet(r);
    const sorted=[...r.horses].sort((a,b)=>(b.score??-1)-(a.score??-1));
    const head=r.key.replace(/\|/g,' / ').replace(/ \/ (\d+)$/,' / $1R');
-   const rows=sorted.map((h,k)=>{
+   const rows=sorted.map(h=>{
     const e=h.evidence||{};
-    const q=(h.valueAvailable&&pSum>0)?h.estimatedWinProbability/pSum:null;
-    const ev=(q!=null&&h.odds>0)?q*h.odds:null;
-    return '<tr'+(h.valueCandidate?' class="vc"':'')+'><td class="vn"><b>'+E(h.horseNo||'—')+'</b></td><td class="vh">'+E(h.horse)+(h.valueCandidate?' <span class="vtag">★候補</span>':'')+'<small>近走'+E(e.recentStarts)+' 同場'+E(e.courseStarts)+' 同距離'+E(e.distanceStarts)+'<br>データ充足'+E(h.coverage)+'%'+(h.valueAvailable?'':' ・期待値判定不可')+'</small></td><td>'+(h.score==null?'—':E(h.score))+'</td><td>'+(h.odds>0?E(h.odds):'—')+'</td><td>'+(q!=null?(q*100).toFixed(1)+'%':'—')+'</td><td class="'+(ev!=null&&ev>=1.1?'vup':'')+'">'+(ev!=null?ev.toFixed(2):'—')+'</td></tr>';
+    return '<tr'+(top.has(h)?' class="vc"':'')+'><td class="vn"><b>'+E(h.horseNo||'—')+'</b></td><td class="vh">'+E(h.horse)+(top.has(h)?' <span class="vtag">点数上位</span>':'')+'<small>近走'+E(e.recentStarts)+' 同場'+E(e.courseStarts)+' 同距離'+E(e.distanceStarts)+'<br>データ充足'+E(h.coverage)+'%</small></td><td>'+(h.score==null?'—':E(h.score))+'</td><td>'+(h.odds>0?E(h.odds):'—')+'</td></tr>';
    }).join('');
-   return '<div class="vrace"><div class="vhead">'+E(head)+'<span>Value候補 '+cands+'頭</span></div>'+(pSum>1.05?'<div class="vwarn">勝率推定の合計が'+(pSum*100).toFixed(0)+'%（100%超）。表の「合わせ直し」「期待値」は、合計を100%にそろえた値です。</div>':'')+'<div class="vscroll"><table class="vt"><thead><tr><th>馬番</th><th>馬名</th><th>点数</th><th>単勝</th><th>合わせ直し</th><th>期待値</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+   return '<div class="vrace"><div class="vhead">'+E(head)+'<span>点数上位3頭</span></div><div class="vscroll"><table class="vt"><thead><tr><th>馬番</th><th>馬名</th><th>点数</th><th>単勝</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
   }).join('');
-  out.innerHTML='<div class="vres">'+sumHtml+raceHtml+'<div class="vfoot">※暫定モデルです。回収率を保証するものではありません。<br>※勝率推定は「その点数の馬が過去に勝った割合」を当てはめた値で、同じレースの他の馬を見ていません。強い馬が多いレースでは合計が100%を超えます。人気薄ほど期待値が大きく出やすいので、特に注意してください。</div></div>';
+  out.innerHTML='<div class="vres">'+sumHtml+raceHtml+'<div class="vfoot">※点数上位は「買い目」ではなく参考表示です。過去3年の検証では、点数で選んで単勝を買っても回収率は約70〜76%（100%未満）でした。<br>※期待値や「お買い得」の判定は、検証で当てにならなかったため表示していません。</div></div>';
  }catch(error){out.textContent='分析できませんでした：'+error.message;}
 });
 
