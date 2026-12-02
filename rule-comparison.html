@@ -33,7 +33,9 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{padding:7px 6px
 </div>
 <div class="card"><h2>結果（全対象年の合計）</h2><div class="scroll"><table id="total"><tr><td>CSVを選択して実行してください。</td></tr></table></div></div>
 <div class="card"><h2>年ごとの回収率</h2><div class="scroll"><table id="byYear"><tr><td>—</td></tr></table></div></div>
-<div class="card"><h2>見方と注意</h2><div class="result">・各条件は、いずれも「スコア60以上・データ充足60%以上・最低出走3走以上・単勝5倍以上」を満たす馬だけが対象です。
+<div class="card"><h2>見方と注意</h2><div class="result">・【基準】の行は、点数や期待値を使わない比べ方です。ルールの結果がここより低ければ、ルールは役に立っていません（全馬を買うと約80%前後になるはずです）。
+・点数と最終オッズが両方そろった馬だけが対象です。
+・それ以外の各条件は、いずれも「スコア60以上・データ充足60%以上・最低出走3走以上・単勝5倍以上」を満たす馬だけが対象です。
 ・現行：合わせ直し前の勝率で判定（勝率−市場の確率が10pt以上、期待値1.10以上）。
 ・合わせ直し：全頭の合計を100%にそろえた勝率で判定します。条件は、勝率と市場の確率の差（pt）と期待値の下限で変えています。
 ・「上限50倍」は、単勝50倍以上の馬を除きます。
@@ -66,14 +68,21 @@ $('csv').addEventListener('change',async()=>{
 // 判定条件。いずれも eligible（60/60/出走数/5倍）が前提。
 const BASE=(h,minStarts)=>h.score>=60&&h.coverage>=60&&h.starts>=minStarts&&h.odds>=5;
 const RULES=[
- {id:'cur',name:'現行（合わせ直し前）',f:h=>h.edgeRaw>=0.10&&h.evRaw>=1.10},
- {id:'cur50',name:'現行＋上限50倍',f:h=>h.edgeRaw>=0.10&&h.evRaw>=1.10&&h.odds<50},
- {id:'n5',name:'合わせ直し：差5pt以上・期待値1.10以上',f:h=>h.edgeN>=0.05&&h.evN>=1.10},
- {id:'n3',name:'合わせ直し：差3pt以上・期待値1.10以上',f:h=>h.edgeN>=0.03&&h.evN>=1.10},
- {id:'n2',name:'合わせ直し：差2pt以上・期待値1.10以上',f:h=>h.edgeN>=0.02&&h.evN>=1.10},
- {id:'n0',name:'合わせ直し：期待値1.20以上のみ',f:h=>h.evN>=1.20},
- {id:'n3c50',name:'合わせ直し：差3pt以上・期待値1.10以上・上限50倍',f:h=>h.edgeN>=0.03&&h.evN>=1.10&&h.odds<50},
- {id:'n2c30',name:'合わせ直し：差2pt以上・期待値1.10以上・上限30倍',f:h=>h.edgeN>=0.02&&h.evN>=1.10&&h.odds<30}
+ {id:'b_all',name:'【基準】全馬を買う',f:h=>true},
+ {id:'b_5',name:'【基準】全馬のうち5倍以上',f:h=>h.odds>=5},
+ {id:'b_base',name:'【基準】スコア60・充足60%・3走・5倍以上（ルールの土台だけ）',f:h=>h.base},
+ {id:'b_pop1',name:'【基準】1番人気（最低オッズ）',f:h=>h.oddsRank===1},
+ {id:'b_s1',name:'【基準】レース内で点数1位',f:h=>h.scoreRank===1},
+ {id:'b_s1_5',name:'【基準】点数1位かつ5倍以上',f:h=>h.scoreRank===1&&h.odds>=5},
+
+ {id:'cur',name:'現行（合わせ直し前）',f:h=>h.base&&h.edgeRaw>=0.10&&h.evRaw>=1.10},
+ {id:'cur50',name:'現行＋上限50倍',f:h=>h.base&&h.edgeRaw>=0.10&&h.evRaw>=1.10&&h.odds<50},
+ {id:'n5',name:'合わせ直し：差5pt以上・期待値1.10以上',f:h=>h.base&&h.edgeN>=0.05&&h.evN>=1.10},
+ {id:'n3',name:'合わせ直し：差3pt以上・期待値1.10以上',f:h=>h.base&&h.edgeN>=0.03&&h.evN>=1.10},
+ {id:'n2',name:'合わせ直し：差2pt以上・期待値1.10以上',f:h=>h.base&&h.edgeN>=0.02&&h.evN>=1.10},
+ {id:'n0',name:'合わせ直し：期待値1.20以上のみ',f:h=>h.base&&h.evN>=1.20},
+ {id:'n3c50',name:'合わせ直し：差3pt以上・期待値1.10以上・上限50倍',f:h=>h.base&&h.edgeN>=0.03&&h.evN>=1.10&&h.odds<50},
+ {id:'n2c30',name:'合わせ直し：差2pt以上・期待値1.10以上・上限30倍',f:h=>h.base&&h.edgeN>=0.02&&h.evN>=1.10&&h.odds<30}
 ];
 const sleep=()=>new Promise(r=>setTimeout(r,0));
 $('run').addEventListener('click',async()=>{
@@ -112,10 +121,11 @@ $('run').addEventListener('click',async()=>{
     const avail=ev.filter(h=>h.valueAvailable);
     if(avail.length<2)continue;
     const pSum=avail.reduce((t,h)=>t+h.estimatedWinProbability,0);
+    [...avail].sort((a,b)=>a.odds-b.odds).forEach((h,i)=>{h._or=i+1;});
+    [...avail].sort((a,b)=>b.score-a.score).forEach((h,i)=>{h._sr=i+1;});
     avail.forEach(h=>{
-     if(!BASE(h,minStarts))return;
      const q=h.estimatedWinProbability/pSum;
-     const v={odds:h.odds,edgeRaw:h.valueEdge,evRaw:h.expectedReturn,edgeN:q-h.marketProbability,evN:q*h.odds};
+     const v={base:BASE(h,minStarts),oddsRank:h._or,scoreRank:h._sr,odds:h.odds,edgeRaw:h.valueEdge,evRaw:h.expectedReturn,edgeN:q-h.marketProbability,evN:q*h.odds};
      RULES.forEach(rule=>{
       if(!rule.f(v))return;
       const hit=h.finish===1,valid=!(hit&&!(h.payout>0));
