@@ -41,6 +41,73 @@ details.panel>summary{cursor:pointer;font-weight:700;font-size:14px;list-style:n
 .footer-note{text-align:center;color:#65758b;font-size:10px;line-height:1.7;margin:26px 0 0}
 .vres{white-space:normal;font-size:13px}.vsum{color:var(--muted);font-size:12px;line-height:1.7;margin-bottom:12px}.vrace{margin:14px 0}.vhead{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px;margin-bottom:8px}.vhead span{color:var(--gold2);font-size:12px;font-weight:700}.vwarn{background:#2b2418;border:1px solid #755f37;color:var(--gold2);border-radius:10px;padding:8px 10px;font-size:11px;line-height:1.6;margin-bottom:8px}.vscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}.vt{border-collapse:collapse;width:100%;font-size:12px}.vt th{background:#1a293d;color:var(--muted);font-weight:600;padding:8px 4px;text-align:right;white-space:nowrap;font-size:10px}.vt th:nth-child(2){text-align:left}.vt td{padding:8px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.vt td.vh{text-align:left;white-space:normal;min-width:96px;overflow-wrap:anywhere}.vt td.vh small{display:block;color:var(--muted);font-size:10px;margin-top:3px;line-height:1.4}.vt td.vn{text-align:center;padding-right:2px}.vt td.vn b{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:9px;background:#2a3d57;color:#fff;font-size:16px;font-weight:800}.vt th:first-child{text-align:center}.vt tr.vc td{background:#1d2a2a}.vtag{color:var(--green);font-size:10px;font-weight:700;white-space:nowrap}.vup{color:var(--gold2);font-weight:800}.vfoot{color:var(--muted);font-size:11px;line-height:1.7;margin-top:12px}
 @media(max-width:420px){.overview{grid-template-columns:1fr}.panel-value{font-size:25px}}
+
+/* ===== Polish layer: Deep navy x gold ===== */
+:root{--gold-soft:#e7bd6926;--ok:#6bd0a0;--ok-bg:#16322a;--warn:#e7bd69;--warn-bg:#30291d;--bad:#f08b83;--bad-bg:#3a2224;--idle:#93a3b8;--idle-bg:#1a263a;--tap:44px}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+ background:radial-gradient(ellipse 70% 38% at 12% -4%,#e7bd6914 0,transparent 62%),radial-gradient(ellipse at 55% -18%,#1d2d47 0,transparent 52%),var(--bg);background-attachment:fixed}
+h1,h2{letter-spacing:.02em}
+.page-head{position:relative;padding-bottom:4px}
+.page-head::after{content:"";display:block;height:1px;margin-top:16px;background:linear-gradient(90deg,var(--gold) 0,#e7bd6940 28%,transparent 78%)}
+.eyebrow{display:flex;align-items:center;gap:8px}.eyebrow::before{content:"";width:18px;height:1px;background:var(--gold)}
+.panel,.card{border-radius:20px;border-color:#2a3b55}
+.panel-value,.vt td,.vsum,.stat b{font-variant-numeric:tabular-nums}
+.panel-value{font-weight:760}
+/* badges */
+.badge,#homeReadyTag,.pill{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:5px 10px;border-radius:999px;background:var(--idle-bg);color:var(--idle);border:1px solid #2c3d57}
+.badge::before,#homeReadyTag::before,.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9}
+[data-state=ok].badge,#homeReadyTag[data-state=ok],.pill[data-state=ok]{background:var(--ok-bg);color:var(--ok);border-color:#235342}
+[data-state=warn].badge,#homeReadyTag[data-state=warn],.pill[data-state=warn]{background:var(--warn-bg);color:var(--warn);border-color:#6c5937}
+[data-state=bad].badge,#homeReadyTag[data-state=bad],.pill[data-state=bad]{background:var(--bad-bg);color:var(--bad);border-color:#6a3a3d}
+.status-line{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#0d1626;border:1px solid #22324a;font-size:12px;line-height:1.65;color:var(--muted)}
+.status-line::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;margin-top:6px;background:var(--idle)}
+.status-line[data-state=ok]::before{background:var(--ok);box-shadow:0 0 8px #6bd0a066}.status-line[data-state=warn]::before{background:var(--warn)}.status-line[data-state=bad]::before{background:var(--bad)}.status-line[data-state=busy]::before{background:var(--gold);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+/* home */
+.overview{grid-template-columns:repeat(2,1fr)}
+.overview .panel{padding:16px}
+.overview .wide{background:linear-gradient(120deg,#1d2c43,#111b2b 70%);border-color:#33466a}
+.panel-value small,.panel-value .unit{font-size:12px;color:var(--muted);font-weight:500;margin-left:2px}
+details.fold>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-weight:700;font-size:14px;min-height:var(--tap)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"+";color:var(--gold);font-size:20px;font-weight:400;transition:transform .2s}
+details.fold[open]>summary::after{transform:rotate(45deg)}
+details.fold>summary small{color:var(--muted);font-weight:500;font-size:11px;margin-left:8px}
+/* buttons: priority */
+button{min-height:var(--tap);transition:transform .08s ease,background .15s ease,border-color .15s ease}
+button:active{transform:scale(.985)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.primary,.gold-btn{box-shadow:0 10px 24px #c6964833}
+.btn{width:100%;margin-top:8px}
+.btn-secondary{background:transparent;border:1px solid #3a4c68;color:#dbe4f2}
+.btn-secondary:hover{border-color:var(--gold)}
+.btn-quiet{background:#14203200;border:1px dashed #33445f;color:var(--muted);font-size:13px}
+.btn-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.btn-pair .btn{margin-top:0;font-size:13px;line-height:1.35}
+input[type=file]{padding:10px;font-size:14px;color:var(--muted)}
+input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px solid #3a4c68;border-radius:8px;padding:8px 12px;margin-right:10px;font:inherit;font-size:13px}
+.step-label{display:flex;align-items:center;gap:8px;margin:18px 0 4px;font-size:12px;color:var(--gold2);font-weight:700;letter-spacing:.04em}
+.step-label i{font-style:normal;width:20px;height:20px;border-radius:7px;background:#2c2a22;display:grid;place-items:center;font-size:11px}
+/* verify list */
+.tool-list{padding:6px 16px}
+.tool-list .link-row{min-height:60px}
+.tool-list .link-row a{font-size:12px;padding:8px 12px;border:1px solid #3a4c68;border-radius:999px}
+.section-title{display:flex;align-items:center;gap:10px;margin:28px 2px 10px;font-size:11px;letter-spacing:.18em;color:var(--gold);font-weight:800}
+.section-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e7bd6944,transparent)}
+.run-block{padding:14px 0;border-top:1px solid #22324a}.run-block:first-of-type{border-top:0;padding-top:4px}
+.run-block h3{margin:0 0 4px;font-size:14px}
+/* subtle fades (scroll-aware) */
+.vscroll{background:linear-gradient(to right,#111b2b 30%,#111b2b00) left center/28px 100% no-repeat local,linear-gradient(to left,#111b2b 30%,#111b2b00) right center/28px 100% no-repeat local,linear-gradient(to right,#0b122099,#0b122000) left center/14px 100% no-repeat scroll,linear-gradient(to left,#0b122099,#0b122000) right center/14px 100% no-repeat scroll}
+.result.long{max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 12px;border-radius:12px;background:linear-gradient(#0d1626 30%,#0d162600) top/100% 24px no-repeat local,linear-gradient(#0d162600,#0d1626 70%) bottom/100% 24px no-repeat local,linear-gradient(#00000055,#00000000) top/100% 10px no-repeat scroll,linear-gradient(#00000000,#00000055) bottom/100% 10px no-repeat scroll,#0d1626;border:1px solid #22324a}
+/* notes / disclaimer */
+.note{display:flex;gap:10px;font-size:11px;line-height:1.75;color:#7d8da3;padding:2px 0 2px 12px;border-left:2px solid #e7bd6940;margin:14px 0 0}
+.footer-note{max-width:34em;margin:30px auto 0;color:#6b7b91;text-align:left;padding-left:12px;border-left:2px solid #e7bd6933}
+/* tab bar */
+.tabbar{border-top:1px solid #22324a;background:#0a1320f0}
+.tab{min-height:50px;position:relative;font-size:10.5px;letter-spacing:.04em}
+.tab.active::before{content:"";position:absolute;top:-9px;width:22px;height:2px;border-radius:2px;background:var(--gold);box-shadow:0 0 10px #e7bd69aa}
+.chip{letter-spacing:.14em;font-size:10px}
+@media(max-width:420px){.btn-pair{grid-template-columns:1fr}.overview{grid-template-columns:1fr 1fr}.overview .wide{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -50,82 +117,90 @@ details.panel>summary{cursor:pointer;font-weight:700;font-size:14px;list-style:n
 <div class="page-head"><div class="eyebrow">DASHBOARD / HOME</div><h1>おかえりなさい。</h1><p>データから、点数の高い馬を見つけよう。</p></div>
 <div class="grid overview">
 <article class="panel wide"><div class="panel-label">分析の準備 <span class="accent" id="homeReadyTag">確認中</span></div><div class="panel-value" id="homeReady">確認中…</div><div class="panel-foot">出走表CSV（単勝オッズつき）を入れると分析できます。過去検証では回収率は100%未満でした。結果の保証はありません。</div></article>
-<article class="panel"><div class="panel-label">保存済み過去データ</div><div class="panel-value"><span id="homeRows">—</span> <span style="font-size:13px;color:var(--muted)">頭分</span></div><div class="panel-foot"><span id="homeRaces">—</span> レース</div></article>
-<article class="panel"><div class="panel-label">購入時点オッズの記録</div><div class="panel-value" style="font-size:20px;margin-top:16px">検証ページへ</div><div class="panel-foot"><a href="./closing-line.html">記録を見る →</a></div></article>
+<article class="panel"><div class="panel-label">保存済み過去データ</div><div class="panel-value"><span id="homeRows">—</span><span class="unit">頭分</span></div><div class="panel-foot"><span id="homeRaces">—</span> レース</div></article>
+<article class="panel"><div class="panel-label">購入時点オッズの記録</div><div class="panel-value" style="font-size:18px;margin-top:16px">記録を確認</div><div class="panel-foot"><a href="./closing-line.html">検証ページを開く →</a></div></article>
 </div>
-<div class="panel callout"><h2>使い方</h2><ol class="steps">
+<div class="panel callout"><details class="fold"><summary>使い方<small>3ステップ</small></summary><ol class="steps">
 <li><b>1</b><div>過去成績を入れる<small>最初の1回だけ。「データ」タブで、CSVの取り込みかクラウドから復元します。</small></div></li>
 <li><b>2</b><div>出走表CSVを選ぶ<small>日付・競馬場・レース番号・馬名・単勝オッズを含むCSVです。</small></div></li>
 <li><b>3</b><div>分析して、AIに聞く<small>「予想」タブで分析し、結果をコピーしてAIに貼り付けます。</small></div></li>
-</ol><button class="gold-btn" data-open="predict">予想へ進む →</button></div>
+</ol></details><button class="gold-btn" data-open="predict">予想へ進む →</button></div>
 </section>
 <section class="view" id="predict">
 <div class="page-head"><div class="eyebrow">VALUE ENGINE</div><h1>予想</h1><p>過去成績と出走表を照合し、点数の高い馬を探します。結果は参考で、点数で買っても回収率は100%を超えませんでした。</p></div>
-<div class="panel" id="valueAiCard"><h2>Value AI</h2>
-<label for="entryCsv">今回の出走表CSV（単勝オッズを含む）</label><input id="entryCsv" type="file" accept=".csv,text/csv">
-<button class="primary" id="runValueAi">Value AIで分析する</button>
-<button id="downloadEntryTemplate" style="width:100%;margin-top:8px">出走表CSVテンプレートを保存</button>
+<div class="panel" id="valueAiCard"><div class="row"><h2 style="margin:0">Value AI</h2><span class="badge">点数ランキング</span></div>
+<div class="step-label"><i>1</i>出走表を選ぶ</div>
+<label for="entryCsv" style="margin-top:0">今回の出走表CSV（単勝オッズを含む）</label><input id="entryCsv" type="file" accept=".csv,text/csv">
+<div class="step-label"><i>2</i>分析する</div>
+<button class="primary" id="runValueAi" style="margin-top:6px">Value AIで分析する</button>
 <div id="valueAiResult" class="result muted" style="margin-top:12px">過去成績CSVと出走表CSVを選択してください。</div>
-<button id="copyForAi" style="width:100%;margin-top:8px" disabled>AIに聞く用にコピー（分析後に使えます）</button>
+<div class="step-label"><i>3</i>AIに聞く</div>
+<button id="copyForAi" class="btn btn-secondary" style="margin-top:6px" disabled>AIに聞く用にコピー（分析後に使えます）</button>
 <p class="stat" id="copyForAiStatus" role="status" style="margin-top:6px"></p>
-<p class="stat">出走表の列名例：日付,競馬場,レース番号,レース名,芝ダート,距離,馬場,馬番,馬名,騎手,単勝オッズ。単勝オッズは同一レースの全出走馬分を入れてください。</p>
+<button id="downloadEntryTemplate" class="btn btn-quiet">出走表CSVテンプレートを保存</button>
+<p class="note">出走表の列名例：日付,競馬場,レース番号,レース名,芝ダート,距離,馬場,馬番,馬名,騎手,単勝オッズ。単勝オッズは同一レースの全出走馬分を入れてください。</p>
 </div>
-<details class="panel"><summary>簡易CSV採点（上級者向け）</summary>
+<details class="panel fold"><summary>簡易CSV採点<small>上級者向け</small></summary>
 <h2>レースデータ取り込み・穴馬スコア</h2>
 <p class="stat">手元のCSVを採点する機能です。自動で出走表やオッズを取得するものではありません。空欄は推測で埋めず、データ充足率に反映します。</p>
 <label for="csvFile">競馬データCSV</label><input id="csvFile" type="file" accept=".csv,text/csv">
 <button class="primary" id="rankCsv">読み込んだデータをランキング</button>
-<button id="downloadTemplate" style="width:100%;margin-top:8px">入力用CSVテンプレートを保存</button>
-<button id="exportScored" style="width:100%;margin-top:8px" disabled>採点結果CSVを保存</button>
+<div class="btn-pair"><button id="downloadTemplate" class="btn btn-secondary">入力用CSV<br>テンプレートを保存</button><button id="exportScored" class="btn btn-secondary" disabled>採点結果CSV<br>を保存</button></div>
 <div id="csvResult" class="result muted" style="margin-top:12px">CSVを選択してください。</div>
 <p class="stat">推奨列：レース,馬番,馬名,単勝オッズ,人気,能力(1〜5),近走(1〜5),展開適性(1〜5),コース適性(1〜5),騎手評価(1〜5)。馬番・人気・騎手評価は任意。近走は直近の成績を総合して1〜5で入力（5が好調）。旧6列CSVにも対応。</p>
 </details>
 </section>
 <section class="view" id="verify">
 <div class="page-head"><div class="eyebrow">PERFORMANCE LAB</div><h1>検証・成績</h1><p>購入時点のオッズの動きと、過去データでの検証を見ます。</p></div>
-<div class="panel"><div class="link-row"><div><strong>購入時点オッズ検証</strong><small>手動で記録したオッズと結果の比較（CSVを選んで表示）</small></div><a href="./closing-line.html">開く →</a></div>
+<div class="panel tool-list"><div class="link-row"><div><strong>購入時点オッズ検証</strong><small>手動で記録したオッズと結果の比較（CSVを選んで表示）</small></div><a href="./closing-line.html">開く →</a></div>
 <div class="link-row"><div><strong>単勝ROI検証</strong><small>年別・時系列のバックテスト</small></div><a href="./roi-backtest.html">開く →</a></div>
 <div class="link-row"><div><strong>最低出走数の比較</strong><small>最低出走数ごとのバックテスト</small></div><a href="./minimum-starts-comparison.html">開く →</a></div></div>
+<div class="section-title">BACKTEST</div>
 <div class="card">
 <h2>過去レース検証・回収率分析</h2>
 <p class="stat">保存済みの過去成績を日付順に分割し、前半60%だけで勝率校正、後半40%を未使用データとして検証します。未来の結果を学習に混ぜない方式です。</p>
-<button class="primary" id="runHistoricalBacktest" style="width:100%;margin-top:8px">2025年の時系列バックテストを実行</button>
-<div id="historicalBacktestResult" class="result muted" style="margin-top:12px">過去成績を読み込み、時系列で精度を検証します。</div>
-<button class="primary" id="runYearlyBacktest" style="width:100%;margin-top:8px">年度別バックテストを実行</button>
-<div id="yearlyBacktestResult" class="result muted" style="margin-top:12px">各年の成績を、前年までのデータだけで校正して比較します。</div>
-<button id="runNameHistoryDiagnostic" style="width:100%;margin-top:8px">履歴なし馬の名前照合を診断</button>
+<button class="primary" id="runHistoricalBacktest">2025年の時系列バックテストを実行</button>
+<div id="historicalBacktestResult" class="result muted long" style="margin-top:12px">過去成績を読み込み、時系列で精度を検証します。</div>
+<button class="primary" id="runYearlyBacktest" style="margin-top:20px">年度別バックテストを実行</button>
+<div id="yearlyBacktestResult" class="result muted long" style="margin-top:12px">各年の成績を、前年までのデータだけで校正して比較します。</div>
+<details class="fold" style="margin-top:20px;border-top:1px solid #22324a;padding-top:4px"><summary>診断ツール<small>名前照合・短い履歴</small></summary><button id="runNameHistoryDiagnostic" class="btn btn-secondary">履歴なし馬の名前照合を診断</button>
 <div id="nameHistoryDiagnosticResult" class="result muted" style="margin-top:12px">既存の名前照合は変更せず、表記ゆれで過去履歴が見つかる可能性だけを調べます。</div>
-<button id="runShortHistoryDiagnostic" style="width:100%;margin-top:8px">過去1〜2走の馬を年齢別に診断</button>
+<button id="runShortHistoryDiagnostic" class="btn btn-secondary">過去1〜2走の馬を年齢別に診断</button>
 <div id="shortHistoryDiagnosticResult" class="result muted" style="margin-top:12px">過去1〜2走の馬について、年齢と現在の採点可否を確認します。採点条件や配点は変更しません。</div>
+</details>
+<div class="section-title">着順つきCSVで検証</div>
 <p class="stat">採点結果CSVにレース後の着順と単勝払戻（100円あたり）を追記して読み込むと、上位評価馬の成績を検証します。</p>
 <label for="backtestFile">着順を追記したCSV</label><input id="backtestFile" type="file" accept=".csv,text/csv">
 <button class="primary" id="runBacktest">検証・回収率を計算</button>
-<div id="backtestResult" class="result muted" style="margin-top:12px">まず採点結果CSVを保存し、レース後に「着順」「単勝払戻(100円)」を入力してください。</div>
+<div id="backtestResult" class="result muted long" style="margin-top:12px">まず採点結果CSVを保存し、レース後に「着順」「単勝払戻(100円)」を入力してください。</div>
 </div>
 </section>
 <section class="view" id="data">
 <div class="page-head"><div class="eyebrow">DATA MANAGEMENT</div><h1>データ</h1><p>過去成績の取り込み、バックアップ、復元を行います。</p></div>
+<div class="section-title">HISTORY</div>
 <div class="panel"><h2>過去成績</h2>
 <label for="historyCsv">過去成績CSV（複数ファイルを選択）</label><input id="historyCsv" type="file" accept=".csv,text/csv" multiple>
 <label for="historyFolder">またはPDF変換ツールのoutputフォルダを選択</label><input id="historyFolder" type="file" accept=".csv,text/csv" webkitdirectory multiple>
 <p class="stat">all_results.csvだけでも取り込めます。個別CSVと重なっても自動で重複を除外します。</p>
-<button id="importHistoryFiles" style="width:100%;margin-top:8px">選択した履歴CSVを追加・保存</button>
-<button id="backupHistoryCloud" style="width:100%;margin-top:8px">過去成績を非公開クラウドへバックアップ</button>
-<button id="restoreHistoryCloud" style="width:100%;margin-top:8px">クラウドの過去成績をこの端末に追加</button>
-<p class="stat" id="cloudHistoryStatus" role="status" style="margin-top:8px">クラウドバックアップ：未実行</p>
-<p class="stat" id="historyStoreStatus" style="margin-top:8px">保存済みの過去成績を確認しています…</p>
+<button id="importHistoryFiles" class="primary" style="margin-top:12px">選択した履歴CSVを追加・保存</button>
+<div class="step-label" style="margin-top:22px">クラウドバックアップ</div>
+<div class="btn-pair"><button id="backupHistoryCloud" class="btn btn-secondary">この端末 → クラウド<br>バックアップ</button><button id="restoreHistoryCloud" class="btn btn-secondary">クラウド → この端末<br>復元（追加）</button></div>
+<p class="status-line" id="cloudHistoryStatus" role="status">クラウドバックアップ：未実行</p>
+<p class="status-line" id="historyStoreStatus">保存済みの過去成績を確認しています…</p>
 </div>
+<div class="section-title">CONNECTION</div>
 <div class="card" id="cloudApiCard">
 <h2>非公開データサーバー接続</h2>
 <p class="stat">Cloudflare Accessでログインした状態で、個人用データサーバーへの接続を確認します。</p>
-<button id="checkCloudApi" style="width:100%">Cloudflare APIに接続</button>
-<p class="stat" id="cloudApiStatus" role="status" style="margin-top:10px">未確認</p>
+<button id="checkCloudApi" class="btn btn-secondary" style="margin-top:12px">Cloudflare APIに接続</button>
+<p class="status-line" id="cloudApiStatus" role="status">未確認</p>
 </div>
+<div class="section-title">AUTO FETCH</div>
 <div class="card" id="liveDataCard">
-<div class="row"><h2>自動データ取得</h2><span class="pill" id="pipelineBadge">確認中</span></div>
-<p class="stat" id="pipelineMessage">最新の自動処理状況を確認しています。</p>
+<div class="row"><h2>自動データ取得</h2><span class="badge" id="pipelineBadge">確認中</span></div>
+<p class="status-line" id="pipelineMessage">最新の自動処理状況を確認しています。</p>
 <div id="weekendRaces" class="result muted">レース一覧はまだ登録されていません。</div>
-<p class="stat" style="margin-top:10px">データ未取得の項目は推測で補いません。出走表・オッズの自動取得はデータ提供元の利用条件を確認後に追加します。</p>
+<p class="note">データ未取得の項目は推測で補いません。出走表・オッズの自動取得はデータ提供元の利用条件を確認後に追加します。</p>
 <a href="https://www.jra.go.jp/keiba/calendar/" target="_blank" rel="noopener" style="color:var(--gold)">JRA公式開催日程を見る</a>
 </div>
 </section>
@@ -137,6 +212,21 @@ details.panel>summary{cursor:pointer;font-weight:700;font-size:14px;list-style:n
 <button class="tab" data-tab="verify"><span class="ico">▥</span>検証・成績</button>
 <button class="tab" data-tab="data"><span class="ico">▦</span>データ</button>
 </nav>
+<script>
+(function(){
+ var ids=['homeReadyTag','pipelineBadge','cloudApiStatus','cloudHistoryStatus','historyStoreStatus','pipelineMessage'];
+ function state(t){
+  if(/失敗|エラー|できません|読み込めません|見つかりません|不足|先に/.test(t))return 'bad';
+  if(/…|しています|確認中|読み込んでいます/.test(t))return 'busy';
+  if(/完了|成功|接続できました|READY|データあり|保存済み|OK|ok/.test(t))return 'ok';
+  if(/SETUP|準備中|未/.test(t))return 'warn';
+  return '';
+ }
+ function apply(el){var st=state(el.textContent||'');if(st==='busy'&&el.classList.contains('badge'))st='warn';if(st)el.dataset.state=st;else delete el.dataset.state;}
+ ids.forEach(function(id){var el=document.getElementById(id);if(!el)return;apply(el);
+  new MutationObserver(function(){apply(el);}).observe(el,{childList:true,characterData:true,subtree:true});});
+})();
+</script>
 <div id="legacyPrototype" hidden>
 <!-- 動作しない試作機能。画面からは外しているが、既存スクリプトが参照するため非表示で残している。 -->
 <div class="card">
