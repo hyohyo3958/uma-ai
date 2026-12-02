@@ -15,7 +15,7 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1c2b43 0,transparent 48%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:.01em}
 a{color:var(--gold2);text-decoration:none}.app{max-width:760px;margin:auto;padding:22px 16px 110px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}
-.mark{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:linear-gradient(145deg,#f4d58f,#b88738);display:grid;place-items:center;box-shadow:0 8px 28px #d5a74c33;border:1px solid #f8dfa2}.mark svg{width:34px;height:34px;display:block}
+.mark{width:46px;height:46px;flex:0 0 46px;border-radius:14px;overflow:hidden;display:grid;place-items:center;box-shadow:0 8px 28px #d5a74c33}.mark img{width:100%;height:100%;display:block;border-radius:13px}
 .brand-name{font-size:21px;font-weight:850;letter-spacing:.12em}.brand-sub{font-size:9px;color:var(--muted);letter-spacing:.2em;margin-top:3px}
 .chip{border:1px solid var(--line);background:#111c2dcc;border-radius:999px;padding:8px 12px;color:var(--muted);font-size:11px;white-space:nowrap}
 .page-head{margin:6px 0 20px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.2em;font-weight:800}.page-head h1{font-size:clamp(24px,5vw,32px);margin:7px 0 6px}.page-head p{color:var(--muted);font-size:13px;margin:0;line-height:1.7}
@@ -45,7 +45,7 @@ details.panel>summary{cursor:pointer;font-weight:700;font-size:14px;list-style:n
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 100 100" role="img" aria-hidden="true"><g fill="none" stroke="#172033" stroke-linecap="round"><path d="M44 42 C30 42 26 28 15 31 C8 33 7 26 3 21" stroke-width="7" opacity=".95"/><path d="M42 54 C28 54 24 43 13 46 C7 48 6 42 2 39" stroke-width="5.5" opacity=".75"/><path d="M40 66 C28 66 24 57 15 60 C10 62 9 57 5 55" stroke-width="4" opacity=".55"/><path d="M38 77 C30 77 26 71 20 73" stroke-width="3" opacity=".4"/></g><g fill="#172033"><circle cx="6" cy="31" r="2.2" opacity=".45"/><circle cx="3.5" cy="48" r="1.8" opacity=".35"/></g><g transform="translate(9 5) scale(.9) rotate(-8 55 55)" fill="#172033"><path d="M33 32 C31 24 30 17 31 9 C37 13 41 20 43 28 Z"/><path d="M26 92 C23 78 23 60 28 46 C31 38 35 33 39 28 C39 21 41 14 45 8 C51 13 54 21 54 28 C61 30 67 34 73 41 C80 48 87 53 91 58 C94 62 94 68 89 71 C83 73 77 71 72 67 C67 63 62 64 60 69 C58 76 59 84 64 92 Z"/><ellipse cx="63" cy="41" rx="2.7" ry="2.1" fill="#f4d58f"/><circle cx="87" cy="64" r="1.5" fill="#f4d58f"/></g></svg></div><div><div class="brand-name">QUIET ODDS</div><div class="brand-sub">PERSONAL RACING INTELLIGENCE</div></div></div><span class="chip">PERSONAL MODE</span></header>
+<header class="topbar"><div class="brand"><div class="mark" aria-hidden="true"><img src="./logo-mark.png" alt="" width="46" height="46"></div><div><div class="brand-name">QUIET ODDS</div><div class="brand-sub">PERSONAL RACING INTELLIGENCE</div></div></div><span class="chip">PERSONAL MODE</span></header>
 <section class="view active" id="home">
 <div class="page-head"><div class="eyebrow">DASHBOARD / HOME</div><h1>おかえりなさい。</h1><p>データから、点数の高い馬を見つけよう。</p></div>
 <div class="grid overview">
