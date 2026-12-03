@@ -114,7 +114,9 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 .checklist li b{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--idle-bg);color:var(--idle)}
 .checklist li[data-state=ok] b{background:var(--ok-bg);color:var(--ok)}.checklist li[data-state=ok] b::before{content:"✓ "}
 .checklist li[data-state=warn] b{background:var(--warn-bg);color:var(--warn)}
-@media(min-width:1000px){.app{max-width:1000px}.overview{grid-template-columns:2fr 1fr 1fr}.overview .wide{grid-column:auto}.view>.panel,.view>.card,.view>details,.view>.section-title{max-width:760px}.view>.page-head{max-width:760px}}
+.primary.is-idle{background:#22324a;color:#93a3b8;box-shadow:none;border:1px dashed #3a4c68}
+.idle-hint{margin:6px 2px 0;font-size:11.5px;color:var(--warn)}.idle-hint[hidden]{display:none}
+@media(min-width:1000px){.app{max-width:820px}.overview{grid-template-columns:2fr 1fr 1fr}.view>.panel,.view>.card,.view>details,.view>.section-title,.view>.page-head{max-width:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -124,7 +126,7 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <section class="view active" id="home">
 <div class="page-head"><div class="eyebrow">DASHBOARD / HOME</div><h1>おかえりなさい。</h1><p>データから、点数の高い馬を見つけよう。</p></div>
 <div class="grid overview">
-<article class="panel wide"><div class="panel-label">分析の準備 <span class="accent" id="homeReadyTag">確認中</span></div><div class="panel-value" id="homeReady">確認中…</div><button class="btn btn-secondary" id="homeSetupBtn" data-open="data" hidden style="margin:12px 0 4px">データタブで過去成績を入れる →</button><div class="panel-foot">出走表CSV（単勝オッズつき）を入れると分析できます。過去検証では回収率は100%未満でした。結果の保証はありません。</div></article>
+<article class="panel wide"><div class="panel-label">分析の準備 <span class="accent" id="homeReadyTag">確認中</span></div><div class="panel-value" id="homeReady">確認中…</div><button class="btn btn-secondary" id="homeSetupBtn" data-open="data" hidden style="margin:12px 0 4px">データタブで過去成績を入れる →</button><div class="panel-foot">出走表CSV（単勝オッズつき）を入れると分析できます。過去3年（2023〜2025年）の検証では、点数で選んだ場合の回収率は約65〜76%（最終オッズ基準・100%未満）でした。結果の保証はありません。</div></article>
 <article class="panel"><div class="panel-label">保存済み過去データ</div><div class="panel-value"><span id="homeRows">—</span><span class="unit">頭分</span></div><div class="panel-foot"><span id="homeRaces">—</span> レース</div></article>
 <article class="panel"><div class="panel-label">購入時点オッズの記録</div><div class="panel-value" style="font-size:18px;margin-top:16px">記録を確認</div><div class="panel-foot"><a href="./closing-line.html">検証ページを開く →</a></div></article>
 </div>
@@ -135,7 +137,7 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 </ol></details><p class="note note-strong">過去3年（2023〜2025年）の検証：点数で選んで単勝を買った場合の回収率は約65〜76%（最終オッズ基準・100%未満）。買い目の保証ではなく、参考表示です。</p><button class="gold-btn" data-open="predict" style="margin-top:12px">予想へ進む →</button></div>
 </section>
 <section class="view" id="predict">
-<div class="page-head"><div class="eyebrow">VALUE ENGINE</div><h1>予想</h1><p>過去成績と出走表を照合し、点数の高い馬を探します。結果は参考で、点数で買っても回収率は100%を超えませんでした。</p></div>
+<div class="page-head"><div class="eyebrow">VALUE ENGINE</div><h1>予想</h1><p>過去成績と出走表を照合し、点数の高い馬を探します。結果は参考で、過去3年の検証では、点数で選んでも回収率は約65〜76%（100%未満）でした。</p></div>
 <div class="panel" id="valueAiCard"><div class="row"><h2 style="margin:0">Value AI</h2><span class="badge">点数ランキング</span></div>
 <ul class="checklist" id="readyList"><li id="chkHistory" data-state="warn"><span>過去成績</span><b>確認中…</b></li><li id="chkEntry" data-state="warn"><span>出走表CSV</span><b>未選択</b></li></ul>
 <div class="step-label"><i>1</i>出走表を選ぶ</div>
@@ -143,6 +145,7 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <div class="step-label"><i>2</i>分析する</div>
 <p class="note note-strong">過去3年（2023〜2025年）の検証：点数で選んで単勝を買った場合の回収率は約65〜76%（最終オッズ基準・100%未満）。買い目の保証ではなく、参考表示です。</p>
 <button class="primary" id="runValueAi" style="margin-top:6px">Value AIで分析する</button>
+<p class="idle-hint" id="idleHint" hidden>先に「1 出走表を選ぶ」でCSVを選び、過去成績が「読込済み」になっていることを確認してください。</p>
 <div id="valueAiResult" class="result muted" style="margin-top:12px">過去成績CSVと出走表CSVを選択してください。</div>
 <div class="step-label"><i>3</i>AIに聞く</div>
 <button id="copyForAi" class="btn btn-secondary" style="margin-top:6px" disabled>AIに聞く用にコピー（分析後に使えます）</button>
@@ -215,7 +218,7 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <a href="https://www.jra.go.jp/keiba/calendar/" target="_blank" rel="noopener" style="color:var(--gold)">JRA公式開催日程を見る</a>
 </div>
 </section>
-<p class="footer-note">個人用の補助ツールです。AIの予想や回収率は保証されません。過去3年の検証では、点数で選んでも回収率は100%未満でした。馬券購入は無理のない範囲で。</p>
+<p class="footer-note">個人用の補助ツールです。AIの予想や回収率は保証されません。過去3年（2023〜2025年）の検証では、点数で選んだ場合の回収率は約65〜76%（最終オッズ基準・100%未満）でした。馬券購入は無理のない範囲で。</p>
 </div>
 <nav class="tabbar" aria-label="メインナビゲーション">
 <button class="tab active" data-tab="home"><span class="ico">⌂</span>ホーム</button>
@@ -244,9 +247,10 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
  function set(li,ok,t){li.dataset.state=ok?'ok':'warn';li.querySelector('b').textContent=t;}
  function hist(){
   if(!window.UMAIHistoryStore){set(chkH,false,'確認できません');return;}
-  UMAIHistoryStore.getStats().then(function(st){var n=st&&st.rowCount||0;set(chkH,n>0,n>0?'読込済み（'+n.toLocaleString('ja-JP')+'頭分）':'未読込（データタブで取り込み）');if(btn)btn.hidden=n>0;}).catch(function(){set(chkH,false,'確認できません');});
+  UMAIHistoryStore.getStats().then(function(st){var n=st&&st.rowCount||0;set(chkH,n>0,n>0?'読込済み（'+n.toLocaleString('ja-JP')+'頭分）':'未読込（データタブで取り込み）');if(btn)btn.hidden=n>0;idle();}).catch(function(){set(chkH,false,'確認できません');idle();});
  }
- function entry(){var f=inp&&inp.files&&inp.files[0];set(chkE,!!f,f?f.name:'未選択');}
+ function idle(){var run=document.getElementById('runValueAi'),h=document.getElementById('idleHint');var noF=!(inp&&inp.files&&inp.files[0]),noH=chkH.dataset.state!=='ok';if(run)run.classList.toggle('is-idle',noF||noH);if(h)h.hidden=!(noF||noH);}
+ function entry(){var f=inp&&inp.files&&inp.files[0];set(chkE,!!f,f?f.name:'未選択');idle();}
  if(inp)inp.addEventListener('change',entry);
  var hs=document.getElementById('historyStoreStatus');if(hs)new MutationObserver(hist).observe(hs,{childList:true,characterData:true,subtree:true});
  hist();entry();
@@ -452,7 +456,7 @@ document.getElementById('runValueAi').addEventListener('click',async()=>{
    }).join('');
    return '<div class="vrace"><div class="vhead">'+E(head)+'<span>点数上位3頭</span></div><div class="vscroll"><table class="vt"><thead><tr><th>馬番</th><th>馬名</th><th>点数</th><th>単勝</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
   }).join('');
-  out.innerHTML='<div class="vres">'+sumHtml+raceHtml+'<div class="vfoot">※点数上位は「買い目」ではなく参考表示です。過去3年の検証では、点数で選んで単勝を買っても回収率は約70〜76%（100%未満）でした。<br>※期待値や「お買い得」の判定は、検証で当てにならなかったため表示していません。</div></div>';
+  out.innerHTML='<div class="vres">'+sumHtml+raceHtml+'<div class="vfoot">※点数上位は「買い目」ではなく参考表示です。過去3年（2023〜2025年）の検証では、点数で選んで単勝を買った場合の回収率は約65〜76%（最終オッズ基準・100%未満）でした。<br>※期待値や「お買い得」の判定は、検証で当てにならなかったため表示していません。</div></div>';
  }catch(error){out.textContent='分析できませんでした：'+error.message;}
 });
 
