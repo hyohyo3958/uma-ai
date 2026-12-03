@@ -107,6 +107,14 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 .tab.active::before{content:"";position:absolute;top:-9px;width:22px;height:2px;border-radius:2px;background:var(--gold);box-shadow:0 0 10px #e7bd69aa}
 .chip{letter-spacing:.14em;font-size:10px}
 @media(max-width:420px){.btn-pair{grid-template-columns:1fr}.overview{grid-template-columns:1fr 1fr}.overview .wide{grid-column:1/-1}}
+
+.note-strong{border-left:2px solid var(--gold);color:#c9b98f;font-size:11.5px;margin:14px 0 4px;padding-left:12px}
+.checklist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.checklist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#0d1626;border:1px solid #22324a;font-size:13px}
+.checklist li b{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--idle-bg);color:var(--idle)}
+.checklist li[data-state=ok] b{background:var(--ok-bg);color:var(--ok)}.checklist li[data-state=ok] b::before{content:"✓ "}
+.checklist li[data-state=warn] b{background:var(--warn-bg);color:var(--warn)}
+@media(min-width:1000px){.app{max-width:1000px}.overview{grid-template-columns:2fr 1fr 1fr}.overview .wide{grid-column:auto}.view>.panel,.view>.card,.view>details,.view>.section-title{max-width:760px}.view>.page-head{max-width:760px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -116,7 +124,7 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <section class="view active" id="home">
 <div class="page-head"><div class="eyebrow">DASHBOARD / HOME</div><h1>おかえりなさい。</h1><p>データから、点数の高い馬を見つけよう。</p></div>
 <div class="grid overview">
-<article class="panel wide"><div class="panel-label">分析の準備 <span class="accent" id="homeReadyTag">確認中</span></div><div class="panel-value" id="homeReady">確認中…</div><div class="panel-foot">出走表CSV（単勝オッズつき）を入れると分析できます。過去検証では回収率は100%未満でした。結果の保証はありません。</div></article>
+<article class="panel wide"><div class="panel-label">分析の準備 <span class="accent" id="homeReadyTag">確認中</span></div><div class="panel-value" id="homeReady">確認中…</div><button class="btn btn-secondary" id="homeSetupBtn" data-open="data" hidden style="margin:12px 0 4px">データタブで過去成績を入れる →</button><div class="panel-foot">出走表CSV（単勝オッズつき）を入れると分析できます。過去検証では回収率は100%未満でした。結果の保証はありません。</div></article>
 <article class="panel"><div class="panel-label">保存済み過去データ</div><div class="panel-value"><span id="homeRows">—</span><span class="unit">頭分</span></div><div class="panel-foot"><span id="homeRaces">—</span> レース</div></article>
 <article class="panel"><div class="panel-label">購入時点オッズの記録</div><div class="panel-value" style="font-size:18px;margin-top:16px">記録を確認</div><div class="panel-foot"><a href="./closing-line.html">検証ページを開く →</a></div></article>
 </div>
@@ -124,14 +132,16 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <li><b>1</b><div>過去成績を入れる<small>最初の1回だけ。「データ」タブで、CSVの取り込みかクラウドから復元します。</small></div></li>
 <li><b>2</b><div>出走表CSVを選ぶ<small>日付・競馬場・レース番号・馬名・単勝オッズを含むCSVです。</small></div></li>
 <li><b>3</b><div>分析して、AIに聞く<small>「予想」タブで分析し、結果をコピーしてAIに貼り付けます。</small></div></li>
-</ol></details><button class="gold-btn" data-open="predict">予想へ進む →</button></div>
+</ol></details><p class="note note-strong">過去3年（2023〜2025年）の検証：点数で選んで単勝を買った場合の回収率は約65〜76%（最終オッズ基準・100%未満）。買い目の保証ではなく、参考表示です。</p><button class="gold-btn" data-open="predict" style="margin-top:12px">予想へ進む →</button></div>
 </section>
 <section class="view" id="predict">
 <div class="page-head"><div class="eyebrow">VALUE ENGINE</div><h1>予想</h1><p>過去成績と出走表を照合し、点数の高い馬を探します。結果は参考で、点数で買っても回収率は100%を超えませんでした。</p></div>
 <div class="panel" id="valueAiCard"><div class="row"><h2 style="margin:0">Value AI</h2><span class="badge">点数ランキング</span></div>
+<ul class="checklist" id="readyList"><li id="chkHistory" data-state="warn"><span>過去成績</span><b>確認中…</b></li><li id="chkEntry" data-state="warn"><span>出走表CSV</span><b>未選択</b></li></ul>
 <div class="step-label"><i>1</i>出走表を選ぶ</div>
 <label for="entryCsv" style="margin-top:0">今回の出走表CSV（単勝オッズを含む）</label><input id="entryCsv" type="file" accept=".csv,text/csv">
 <div class="step-label"><i>2</i>分析する</div>
+<p class="note note-strong">過去3年（2023〜2025年）の検証：点数で選んで単勝を買った場合の回収率は約65〜76%（最終オッズ基準・100%未満）。買い目の保証ではなく、参考表示です。</p>
 <button class="primary" id="runValueAi" style="margin-top:6px">Value AIで分析する</button>
 <div id="valueAiResult" class="result muted" style="margin-top:12px">過去成績CSVと出走表CSVを選択してください。</div>
 <div class="step-label"><i>3</i>AIに聞く</div>
@@ -199,7 +209,8 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <div class="card" id="liveDataCard">
 <div class="row"><h2>自動データ取得</h2><span class="badge" id="pipelineBadge">確認中</span></div>
 <p class="status-line" id="pipelineMessage">最新の自動処理状況を確認しています。</p>
-<div id="weekendRaces" class="result muted">レース一覧はまだ登録されていません。</div>
+<div id="weekendRaces" class="result muted">自動取得は停止中のため、レース一覧は空です。出走表はCSVで入れてください。</div>
+<button class="btn btn-secondary" data-open="predict">予想タブで出走表CSVを選ぶ →</button>
 <p class="note">データ未取得の項目は推測で補いません。出走表・オッズの自動取得はデータ提供元の利用条件を確認後に追加します。</p>
 <a href="https://www.jra.go.jp/keiba/calendar/" target="_blank" rel="noopener" style="color:var(--gold)">JRA公式開催日程を見る</a>
 </div>
@@ -225,6 +236,20 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
  function apply(el){var st=state(el.textContent||'');if(st==='busy'&&el.classList.contains('badge'))st='warn';if(st)el.dataset.state=st;else delete el.dataset.state;}
  ids.forEach(function(id){var el=document.getElementById(id);if(!el)return;apply(el);
   new MutationObserver(function(){apply(el);}).observe(el,{childList:true,characterData:true,subtree:true});});
+})();
+</script>
+<script>
+(function(){
+ var chkH=document.getElementById('chkHistory'),chkE=document.getElementById('chkEntry'),inp=document.getElementById('entryCsv'),tag=document.getElementById('homeReadyTag'),btn=document.getElementById('homeSetupBtn');
+ function set(li,ok,t){li.dataset.state=ok?'ok':'warn';li.querySelector('b').textContent=t;}
+ function hist(){
+  if(!window.UMAIHistoryStore){set(chkH,false,'確認できません');return;}
+  UMAIHistoryStore.getStats().then(function(st){var n=st&&st.rowCount||0;set(chkH,n>0,n>0?'読込済み（'+n.toLocaleString('ja-JP')+'頭分）':'未読込（データタブで取り込み）');if(btn)btn.hidden=n>0;}).catch(function(){set(chkH,false,'確認できません');});
+ }
+ function entry(){var f=inp&&inp.files&&inp.files[0];set(chkE,!!f,f?f.name:'未選択');}
+ if(inp)inp.addEventListener('change',entry);
+ var hs=document.getElementById('historyStoreStatus');if(hs)new MutationObserver(hist).observe(hs,{childList:true,characterData:true,subtree:true});
+ hist();entry();
 })();
 </script>
 <div id="legacyPrototype" hidden>
@@ -662,7 +687,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   const status=await response.json();
   const updated=status.updated_at?new Date(status.updated_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'不明';
   badge.textContent=status.predictions_available?'予想データあり':'取得準備中';
-  msg.textContent='最終処理：'+updated+' / '+(status.message||'状況説明なし');
+  msg.textContent='最終処理：'+updated+' / '+(status.status==='waiting_for_verified_free_data_source'?'提供元が自動取得を明示的に許可するまで、自動取得は止めています。出走表・オッズ・予想は、現在自動では入りません。':(status.message||'状況説明なし'));
   const racesResponse=await fetch('./data/weekend.json?ts='+Date.now(),{cache:'no-store'});
   if(racesResponse.ok){
    const data=await racesResponse.json();
