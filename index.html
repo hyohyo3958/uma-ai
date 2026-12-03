@@ -119,6 +119,7 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 @media(min-width:1000px){.app{max-width:820px}.overview{grid-template-columns:2fr 1fr 1fr}.view>.panel,.view>.card,.view>details,.view>.section-title,.view>.page-head{max-width:none}}
 .checklist li span{white-space:nowrap;flex:0 0 auto}.checklist li b{min-width:0;max-width:68%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .checklist{grid-template-columns:minmax(0,1fr)}.checklist li{min-width:0}.checklist li b{flex:0 1 auto}
+.diag td,.diag th{white-space:normal;vertical-align:top}.diag td:nth-child(2),.diag th:nth-child(2){white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -126,7 +127,7 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <div class="app">
 <header class="topbar"><div class="brand"><div class="mark" aria-hidden="true"><img src="./logo-mark.png" alt="" width="46" height="46"></div><div><div class="brand-name">QUIET ODDS</div><div class="brand-sub">PERSONAL RACING INTELLIGENCE</div></div></div><span class="chip">PERSONAL MODE</span></header>
 <section class="view active" id="home">
-<div class="page-head"><div class="eyebrow">DASHBOARD / HOME</div><h1>おかえりなさい。</h1><p>データから、点数の高い馬を見つけよう。</p></div>
+<div class="page-head"><div class="eyebrow">DASHBOARD / HOME</div><h1>おかえりなさい。</h1><p>レースを整理して、記録する道具です。勝つ馬を当てるものではありません。</p></div>
 <div class="grid overview">
 <article class="panel wide"><div class="panel-label">分析の準備 <span class="accent" id="homeReadyTag">確認中</span></div><div class="panel-value" id="homeReady">確認中…</div><button class="btn btn-secondary" id="homeSetupBtn" data-open="data" hidden style="margin:12px 0 4px">データタブで過去成績を入れる →</button><div class="panel-foot">出走表CSV（単勝オッズつき）を入れると分析できます。過去3年（2023〜2025年）の検証では、点数で選んだ場合の回収率は約65〜76%（最終オッズ基準・100%未満）でした。結果の保証はありません。</div></article>
 <article class="panel"><div class="panel-label">保存済み過去データ</div><div class="panel-value"><span id="homeRows">—</span><span class="unit">頭分</span></div><div class="panel-foot"><span id="homeRaces">—</span> レース</div></article>
@@ -136,16 +137,16 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <li><b>1</b><div>過去成績を入れる<small>最初の1回だけ。「データ」タブで、CSVの取り込みかクラウドから復元します。</small></div></li>
 <li><b>2</b><div>出走表CSVを選ぶ<small>日付・競馬場・レース番号・馬名・単勝オッズを含むCSVです。</small></div></li>
 <li><b>3</b><div>分析して、AIに聞く<small>「予想」タブで分析し、結果をコピーしてAIに貼り付けます。</small></div></li>
-</ol></details><p class="note note-strong">過去3年（2023〜2025年）の検証：点数で選んで単勝を買った場合の回収率は約65〜76%（最終オッズ基準・100%未満）。買い目の保証ではなく、参考表示です。</p><button class="gold-btn" data-open="predict" style="margin-top:12px">予想へ進む →</button></div>
+</ol></details><p class="note note-strong">過去3年（2023〜2025年）の検証：点数で選んで単勝を買った場合の回収率は約65〜76%（最終オッズ基準・100%未満）。点数は、オッズに足せる情報を持っていませんでした。買い目の根拠にはしないでください。</p><button class="gold-btn" data-open="predict" style="margin-top:12px">予想へ進む →</button></div>
 </section>
 <section class="view" id="predict">
-<div class="page-head"><div class="eyebrow">VALUE ENGINE</div><h1>予想</h1><p>過去成績と出走表を照合し、点数の高い馬を探します。結果は参考で、過去3年の検証では、点数で選んでも回収率は約65〜76%（100%未満）でした。</p></div>
+<div class="page-head"><div class="eyebrow">VALUE ENGINE</div><h1>予想</h1><p>過去成績と出走表を照合して、馬ごとの材料を並べます。点数は整理のための目安で、予想の根拠にはなりません。</p></div>
 <div class="panel" id="valueAiCard"><div class="row"><h2 style="margin:0">Value AI</h2><span class="badge">点数ランキング</span></div>
 <ul class="checklist" id="readyList"><li id="chkHistory" data-state="warn"><span>過去成績</span><b>確認中…</b></li><li id="chkEntry" data-state="warn"><span>出走表CSV</span><b>未選択</b></li></ul>
 <div class="step-label"><i>1</i>出走表を選ぶ</div>
 <label for="entryCsv" style="margin-top:0">今回の出走表CSV（単勝オッズを含む）</label><input id="entryCsv" type="file" accept=".csv,text/csv">
 <div class="step-label"><i>2</i>分析する</div>
-<p class="note note-strong">過去3年（2023〜2025年）の検証：点数で選んで単勝を買った場合の回収率は約65〜76%（最終オッズ基準・100%未満）。買い目の保証ではなく、参考表示です。</p>
+<p class="note note-strong">過去3年（2023〜2025年）の検証：点数で選んで単勝を買った場合の回収率は約65〜76%（最終オッズ基準・100%未満）。点数は、オッズに足せる情報を持っていませんでした。買い目の根拠にはしないでください。</p>
 <button class="primary" id="runValueAi" style="margin-top:6px">Value AIで分析する</button>
 <p class="idle-hint" id="idleHint" hidden>先に「1 出走表を選ぶ」でCSVを選び、過去成績が「読込済み」になっていることを確認してください。</p>
 <div id="valueAiResult" class="result muted" style="margin-top:12px">過去成績CSVと出走表CSVを選択してください。</div>
@@ -170,6 +171,15 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <div class="panel tool-list"><div class="link-row"><div><strong>購入時点オッズ検証</strong><small>手動で記録したオッズと結果の比較（CSVを選んで表示）</small></div><a href="./closing-line.html">開く →</a></div>
 <div class="link-row"><div><strong>単勝ROI検証</strong><small>年別・時系列のバックテスト</small></div><a href="./roi-backtest.html">開く →</a></div>
 <div class="link-row"><div><strong>最低出走数の比較</strong><small>最低出走数ごとのバックテスト</small></div><a href="./minimum-starts-comparison.html">開く →</a></div></div>
+<div class="section-title">DIAGNOSIS</div>
+<div class="card"><h2>点数の診断（2026-12-03）</h2>
+<p class="stat">過去3年（2023〜2025年）、約1万レースで、「オッズだけ」と「オッズ＋点数」の予測を比べました（年ごとに前年までで学習）。</p>
+<div class="scroll"><table class="vt diag" style="font-size:12.5px"><thead><tr><th style="text-align:left">追加した材料</th><th>改善（‰）</th><th>判定</th></tr></thead><tbody>
+<tr><td style="text-align:left">点数</td><td>+0.75 ± 0.80</td><td>誤差内</td></tr>
+<tr><td style="text-align:left">点数＋7つの内訳</td><td>+1.07 ± 0.91</td><td>誤差内</td></tr>
+<tr><td style="text-align:left">枠・斤量・年齢・性別・馬体重</td><td>+2.17 ± 0.64</td><td>わずか</td></tr>
+</tbody></table></div>
+<p class="note">・点数が高い馬ほど、市場はすでに人気にしていて、むしろ少し買われすぎでした。<br>・土台条件の回収率76%は、50倍以上（回収率55%）を避けた効果で、点数の力ではありません。<br>・どの条件でも、回収率は100%に届きません。</p></div>
 <div class="section-title">BACKTEST</div>
 <div class="card">
 <h2>過去レース検証・回収率分析</h2>
@@ -220,7 +230,7 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <a href="https://www.jra.go.jp/keiba/calendar/" target="_blank" rel="noopener" style="color:var(--gold)">JRA公式開催日程を見る</a>
 </div>
 </section>
-<p class="footer-note">個人用の補助ツールです。AIの予想や回収率は保証されません。過去3年（2023〜2025年）の検証では、点数で選んだ場合の回収率は約65〜76%（最終オッズ基準・100%未満）でした。馬券購入は無理のない範囲で。</p>
+<p class="footer-note">個人用の補助ツールです。レースの整理と記録のための道具です。AIの予想や回収率は保証されません。過去3年（2023〜2025年）の検証では、点数で選んだ場合の回収率は約65〜76%（最終オッズ基準・100%未満）でした。馬券購入は無理のない範囲で。</p>
 </div>
 <nav class="tabbar" aria-label="メインナビゲーション">
 <button class="tab active" data-tab="home"><span class="ico">⌂</span>ホーム</button>
@@ -441,7 +451,7 @@ document.getElementById('runValueAi').addEventListener('click',async()=>{
     const rows=hs.map(h=>'| '+(h.horseNo||'—')+' | '+h.horse+' | '+(h.odds?h.odds+'倍':'不明')+' | '+(h.odds>0&&inv?pc((1/h.odds)/inv):'—')+' | '+(h.score==null?'採点不可':h.score+'点')+' | '+h.coverage+'% | '+(top.has(h)?'点数上位':'')+' |');
     return '【'+head+'】\n\n| 馬番 | 馬名 | 単勝 | 市場の見立て | アプリ点数 | データ充足 | 印 |\n|---|---|---|---|---|---|---|\n'+rows.join('\n');
    }).join('\n\n');
-   return 'JRAのレースについて、意見がほしいです。\n以下は私の予想アプリの点数と、単勝オッズです（点数は参考用です。過去データの検証では、点数で選んで買っても回収率はマイナスでした。表は点数の高い順です）。\n\n'+races+'\n\nお願いしたいこと:\n1. アプリの点数が高い馬について、点数とオッズが食い違う点（人気より点数が高い、など）を整理してください。\n2. 買う根拠になりそうな点と、不安材料を、それぞれ挙げてください。\n3. 分からないことや確認が必要なことは、分からないと書いてください。\n4. 馬の過去成績や血統などは、確かなものだけ書いてください。\n勝てる予想を求めているわけではなく、参考の意見がほしいです。';
+   return 'JRAのレースについて、意見がほしいです。\n以下は私の予想アプリの点数と、単勝オッズです（点数は整理のための目安です。過去データの検証では、点数はオッズ以上の情報を持っておらず、点数で選んで買っても回収率はマイナスでした。表は点数の高い順です）。\n\n'+races+'\n\nお願いしたいこと:\n1. アプリの点数が高い馬について、点数とオッズが食い違う点（人気より点数が高い、など）を整理してください。\n2. 買う根拠になりそうな点と、不安材料を、それぞれ挙げてください。\n3. 分からないことや確認が必要なことは、分からないと書いてください。\n4. 馬の過去成績や血統などは、確かなものだけ書いてください。\n勝てる予想を求めているわけではなく、参考の意見がほしいです。';
   })();
   document.getElementById('copyForAi').disabled=false;
   document.getElementById('copyForAi').textContent='AIに聞く用にコピー';
@@ -458,7 +468,7 @@ document.getElementById('runValueAi').addEventListener('click',async()=>{
    }).join('');
    return '<div class="vrace"><div class="vhead">'+E(head)+'<span>点数上位3頭</span></div><div class="vscroll"><table class="vt"><thead><tr><th>馬番</th><th>馬名</th><th>点数</th><th>単勝</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
   }).join('');
-  out.innerHTML='<div class="vres">'+sumHtml+raceHtml+'<div class="vfoot">※点数上位は「買い目」ではなく参考表示です。過去3年（2023〜2025年）の検証では、点数で選んで単勝を買った場合の回収率は約65〜76%（最終オッズ基準・100%未満）でした。<br>※期待値や「お買い得」の判定は、検証で当てにならなかったため表示していません。</div></div>';
+  out.innerHTML='<div class="vres">'+sumHtml+raceHtml+'<div class="vfoot">※点数上位は「買い目」ではなく、材料の整理です。点数はオッズに足せる情報を持っていませんでした。過去3年（2023〜2025年）の検証では、点数で選んで単勝を買った場合の回収率は約65〜76%（最終オッズ基準・100%未満）でした。<br>※期待値や「お買い得」の判定は、検証で当てにならなかったため表示していません。</div></div>';
  }catch(error){out.textContent='分析できませんでした：'+error.message;}
 });
 
