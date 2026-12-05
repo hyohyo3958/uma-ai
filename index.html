@@ -83,6 +83,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .btn-secondary:hover{border-color:var(--gold)}
 .btn-quiet{background:#14203200;border:1px dashed #33445f;color:var(--muted);font-size:13px}
 .btn-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.btn-pair .btn{margin-top:0;font-size:13px;line-height:1.35}
+input[type=date]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left;min-height:48px}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
 input[type=file]{padding:10px;font-size:14px;color:var(--muted)}
 input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px solid #3a4c68;border-radius:8px;padding:8px 12px;margin-right:10px;font:inherit;font-size:13px}
 .step-label{display:flex;align-items:center;gap:8px;margin:18px 0 4px;font-size:12px;color:var(--gold2);font-weight:700;letter-spacing:.04em}
@@ -175,7 +177,7 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <div class="card" id="ledgerCard"><h2>収支ノート</h2>
 <p class="stat">買った馬券と払戻を、自分で記録していく帳簿です。このスマホのブラウザの中だけに保存されます（外には送られません）。払い戻しがなかったときは、払戻を0のままにしてください。</p>
 <label for="lgDate">日付</label><input id="lgDate" type="date">
-<label for="lgRace">レース（例：阪神11R 鳴尾記念）</label><input id="lgRace" type="text" maxlength="40" placeholder="場所・レース番号・名前">
+<label for="lgVenue">会場</label><select id="lgVenue"><option value="">選択</option><option>札幌</option><option>函館</option><option>福島</option><option>新潟</option><option>東京</option><option>中山</option><option>中京</option><option>京都</option><option>阪神</option><option>小倉</option></select><label for="lgNo">レース番号</label><select id="lgNo"><option value="">選択</option><option value="1">1R</option><option value="2">2R</option><option value="3">3R</option><option value="4">4R</option><option value="5">5R</option><option value="6">6R</option><option value="7">7R</option><option value="8">8R</option><option value="9">9R</option><option value="10">10R</option><option value="11">11R</option><option value="12">12R</option></select><label for="lgRace">レース名（自動で入ります。なければ手入力）</label><input id="lgRace" type="text" maxlength="40" placeholder="例：鳴尾記念"><p class="note" id="lgHint" style="margin:6px 0 0">日付・会場・番号を選ぶと、記録済みのレース名が入ります。</p>
 <label for="lgType">券種</label><select id="lgType"><option>単勝</option><option>複勝</option><option>馬連</option><option>ワイド</option><option>馬単</option><option>3連複</option><option>3連単</option><option>枠連</option><option>その他</option></select>
 <label for="lgStake">購入額（円）</label><input id="lgStake" type="number" inputmode="numeric" min="0" step="100" placeholder="500">
 <label for="lgPayout">払戻額（円）</label><input id="lgPayout" type="number" inputmode="numeric" min="0" step="10" value="0">
@@ -728,12 +730,25 @@ document.getElementById('save').addEventListener('click',()=>{
    d.appendChild(l);d.appendChild(b);list.appendChild(d);
   });
  }
+ let RACES=[];
+ fetch('./data/races.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.races)){RACES=d.races;fill();}}).catch(()=>{});
+ function fill(){
+  const d=$('lgDate').value,v=$('lgVenue').value,n=Number($('lgNo').value||0),h=$('lgHint');
+  if(!d||!v||!n){h.textContent='日付・会場・番号を選ぶと、記録済みのレース名が入ります。';return;}
+  const hit=RACES.find(x=>x.date===d&&x.venue===v&&x.race===n);
+  if(hit&&hit.name){$('lgRace').value=hit.name;h.textContent='記録済みのレース名を入れました。';}
+  else if(hit){$('lgRace').value='';h.textContent='このレースは記録済みですが、名前が未登録です（条件戦など）。必要なら手入力してください。';}
+  else{h.textContent='このレースはまだ登録がありません。レース名は手入力してください。';}
+ }
+ function raceLabel(){const v=$('lgVenue').value,n=$('lgNo').value,nm=$('lgRace').value.trim();return ((v?v:'')+(n?n+'R':'')+(nm?' '+nm:'')).trim();}
+ ['lgDate','lgVenue','lgNo'].forEach(id=>$(id).addEventListener('change',fill));
  $('lgDate').value=today();
+
  $('lgAdd').addEventListener('click',()=>{
   const stake=Math.max(0,Math.floor(Number($('lgStake').value||0))),payout=Math.max(0,Math.floor(Number($('lgPayout').value||0)));
   if(stake<=0){$('lgSummary').textContent='購入額を入れてください。';return;}
-  rows.push({id:String(Date.now())+Math.random().toString(36).slice(2,6),date:$('lgDate').value||today(),race:$('lgRace').value.trim(),type:$('lgType').value,stake,payout});
-  const ok=save();$('lgStake').value='';$('lgPayout').value='0';render();
+  rows.push({id:String(Date.now())+Math.random().toString(36).slice(2,6),date:$('lgDate').value||today(),race:raceLabel(),type:$('lgType').value,stake,payout});
+  const ok=save();$('lgStake').value='';$('lgPayout').value='0';$('lgRace').value='';$('lgNo').value='';render();
   if(!ok)$('lgSummary').textContent+='\n\n※この端末では保存できませんでした。ページを閉じると消えます。CSVで保存してください。';
  });
  $('lgCsv').addEventListener('click',()=>{
