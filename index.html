@@ -146,7 +146,7 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <div class="app">
 <header class="topbar"><div class="brand"><div class="mark" aria-hidden="true"><img src="./logo-mark.png" alt="" width="46" height="46"></div><div><div class="brand-name">QUIET ODDS</div><div class="brand-sub">PERSONAL RACING INTELLIGENCE</div></div></div><span class="chip">PERSONAL MODE</span></header>
 <section class="view active" id="home">
-<div class="page-head"><div class="eyebrow">DASHBOARD / HOME</div><h1>おかえりなさい。</h1><p>レースを整理して、記録する道具です。勝つ馬を当てるものではありません。</p></div>
+<div style="height:8px"></div>
 <div class="grid overview">
 <article class="panel wide"><div class="panel-label">分析の準備 <span class="accent" id="homeReadyTag">確認中</span></div><div class="panel-value" id="homeReady">確認中…</div><button class="btn btn-secondary" id="homeSetupBtn" data-open="data" hidden style="margin:12px 0 4px">データタブで過去成績を入れる →</button><div class="panel-foot">出走表CSV（単勝オッズつき）を入れると分析できます。過去3年（2023〜2025年）の検証では、点数で選んだ場合の回収率は約65〜76%（最終オッズ基準・100%未満）でした。結果の保証はありません。</div></article>
 <article class="panel"><div class="panel-label">保存済み過去データ</div><div class="panel-value"><span id="homeRows">—</span><span class="unit">頭分</span></div><div class="panel-foot"><span id="homeRaces">—</span> レース</div></article>
@@ -185,12 +185,8 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <p class="stat">推奨列：レース,馬番,馬名,単勝オッズ,人気,能力(1〜5),近走(1〜5),展開適性(1〜5),コース適性(1〜5),騎手評価(1〜5)。馬番・人気・騎手評価は任意。近走は直近の成績を総合して1〜5で入力（5が好調）。旧6列CSVにも対応。</p>
 </details>
 </section>
-<section class="view" id="verify">
-<div class="page-head"><div class="eyebrow">PERFORMANCE LAB</div><h1>検証・成績</h1><p>購入時点のオッズの動きと、過去データでの検証を見ます。</p></div>
-<div class="panel tool-list"><div class="link-row"><div><strong>購入時点オッズ検証</strong><small>手動で記録したオッズと結果の比較（CSVを選んで表示）</small></div><a href="./closing-line.html">開く →</a></div>
-<div class="link-row"><div><strong>単勝ROI検証</strong><small>年別・時系列のバックテスト</small></div><a href="./roi-backtest.html">開く →</a></div>
-<div class="link-row"><div><strong>最低出走数の比較</strong><small>最低出走数ごとのバックテスト</small></div><a href="./minimum-starts-comparison.html">開く →</a></div></div>
-<div class="section-title">LEDGER</div>
+<section class="view" id="ledger">
+<div class="page-head"><div class="eyebrow">LEDGER</div><h1>収支</h1><p>買った馬券と払戻を記録して、収支と回収率を見ます。</p></div>
 <div class="card" id="ledgerCard"><h2>収支ノート</h2>
 <p class="stat">買った馬券と払戻を、自分で記録していく帳簿です。このスマホのブラウザの中だけに保存されます（外には送られません）。払い戻しがなかったときは、払戻金を0のままにしてください。収支は「払戻金−掛金」で、経費は別に集計します。</p>
 <label for="lgDate">日付</label><input id="lgDate" type="date">
@@ -209,6 +205,12 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <button class="btn btn-quiet" id="lgClear">全部消す</button>
 <p class="note">・回収率は、購入額に対する払戻の割合です。100%を超えて初めてプラスです。<br>・数字は自分の記録の集計で、今後の的中や回収を保証するものではありません。</p>
 </div>
+</section>
+<section class="view" id="verify">
+<div class="page-head"><div class="eyebrow">PERFORMANCE LAB</div><h1>検証・成績</h1><p>購入時点のオッズの動きと、過去データでの検証を見ます。</p></div>
+<div class="panel tool-list"><div class="link-row"><div><strong>購入時点オッズ検証</strong><small>手動で記録したオッズと結果の比較（CSVを選んで表示）</small></div><a href="./closing-line.html">開く →</a></div>
+<div class="link-row"><div><strong>単勝ROI検証</strong><small>年別・時系列のバックテスト</small></div><a href="./roi-backtest.html">開く →</a></div>
+<div class="link-row"><div><strong>最低出走数の比較</strong><small>最低出走数ごとのバックテスト</small></div><a href="./minimum-starts-comparison.html">開く →</a></div></div>
 <div class="section-title">DIAGNOSIS</div>
 <div class="card"><h2>点数の診断（2026-12-03）</h2>
 <p class="stat">過去3年（2023〜2025年）、約1万レースで、「オッズだけ」と「オッズ＋点数」の予測を比べました（年ごとに前年までで学習）。</p>
@@ -273,6 +275,7 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <nav class="tabbar" aria-label="メインナビゲーション">
 <button class="tab active" data-tab="home"><span class="ico">⌂</span>ホーム</button>
 <button class="tab" data-tab="predict"><span class="ico">♞</span>予想</button>
+<button class="tab" data-tab="ledger"><span class="ico">¥</span>収支</button>
 <button class="tab" data-tab="verify"><span class="ico">▥</span>検証・成績</button>
 <button class="tab" data-tab="data"><span class="ico">▦</span>データ</button>
 </nav>
@@ -853,7 +856,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 </script>
 <script>
 (function(){
- var ids=['home','predict','verify','data'];
+ var ids=['home','predict','ledger','verify','data'];
  function show(id){
   if(ids.indexOf(id)<0)id='home';
   document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active',v.id===id);});
