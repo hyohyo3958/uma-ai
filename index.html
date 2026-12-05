@@ -83,6 +83,23 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .btn-secondary:hover{border-color:var(--gold)}
 .btn-quiet{background:#14203200;border:1px dashed #33445f;color:var(--muted);font-size:13px}
 .btn-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.btn-pair .btn{margin-top:0;font-size:13px;line-height:1.35}
+.lg-hero{text-align:center;padding:16px 8px 14px;border:1px solid #2a3b57;border-radius:14px;background:#0e1829}
+.lg-hero small{display:block;color:var(--muted);font-size:12px;letter-spacing:.08em}
+.lg-hero b{display:block;font-size:34px;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}
+.lg-hero b.pos{color:#e8c46a}.lg-hero b.neg{color:#ff8f8f}
+.lg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.lg-grid div{background:#0e1829;border:1px solid #22324a;border-radius:12px;padding:10px 12px}
+.lg-grid small{display:block;color:var(--muted);font-size:11px}
+.lg-grid b{display:block;font-size:17px;margin-top:2px;font-variant-numeric:tabular-nums}
+.lg-row{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:10px 2px;line-height:1.35;border-bottom:1px solid var(--line);align-items:center}
+.lg-row:last-child{border:0}
+.lg-top{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.lg-top span{color:var(--muted);font-weight:500;font-size:12px;margin-right:8px}
+.lg-bal{font-size:16px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lg-bal.pos{color:#e8c46a}.lg-bal.neg{color:#ff8f8f}
+.lg-sub{font-size:12px;color:var(--muted)}
+.lg-del{justify-self:end;align-self:center;background:none;border:0;box-shadow:none;width:auto;min-height:0;margin:0;color:var(--muted);font-size:12px;line-height:1.35;padding:0 0 0 12px;text-decoration:underline}
+.lg-sec{font-size:12px;color:var(--muted);letter-spacing:.08em;margin:18px 0 2px}
 input[type=date]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left;min-height:48px}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
 input[type=file]{padding:10px;font-size:14px;color:var(--muted)}
@@ -183,8 +200,11 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <label for="lgPayout">払戻金（円）</label><input id="lgPayout" type="number" inputmode="numeric" min="0" step="10" value="0">
 <label for="lgCost">経費（円・なければ空欄）</label><input id="lgCost" type="number" inputmode="numeric" min="0" step="10" placeholder="0">
 <button class="primary" id="lgAdd">記録に追加</button>
-<div id="lgSummary" class="result" style="margin-top:14px">まだ記録がありません。</div>
-<div id="lgList" style="margin-top:10px"></div>
+<div id="lgMsg" class="note" style="margin-top:12px" hidden></div>
+<div class="lg-sec">集計</div>
+<div id="lgSummary" style="margin-top:8px">まだ記録がありません。</div>
+<div class="lg-sec">記録一覧（新しい順）</div>
+<div id="lgList"></div>
 <div class="btn-pair"><button class="btn btn-secondary" id="lgCsv">CSVで保存</button><button class="btn btn-secondary" id="lgImport">CSVから取り込む</button></div><input id="lgFile" type="file" accept=".csv,text/csv" hidden>
 <button class="btn btn-quiet" id="lgClear">全部消す</button>
 <p class="note">・回収率は、購入額に対する払戻の割合です。100%を超えて初めてプラスです。<br>・数字は自分の記録の集計で、今後の的中や回収を保証するものではありません。</p>
@@ -713,25 +733,27 @@ document.getElementById('save').addEventListener('click',()=>{
  const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');rows=Array.isArray(v)?v:[];}catch(e){rows=[];}};
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rows));return true;}catch(e){return false;}};
  const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());};
+ function msg(t){const m=$('lgMsg');m.textContent=t||'';m.hidden=!t;}
  function render(){
   const sum=$('lgSummary'),list=$('lgList');
-  list.textContent='';
+  sum.textContent='';list.textContent='';
   if(!rows.length){sum.textContent='まだ記録がありません。';return;}
-  const stake=rows.reduce((a,r)=>a+r.stake,0),pay=rows.reduce((a,r)=>a+r.payout,0),hit=rows.filter(r=>r.payout>0).length;
-  const roi=stake>0?pay/stake*100:0;
-  const cost=rows.reduce((a,r)=>a+(r.cost||0),0);
-  const sg=n=>(n>=0?'+':'−')+yenf(Math.abs(n));
-  sum.textContent='記録：'+rows.length+'件\n掛金合計：'+yenf(stake)+'\n払戻金合計：'+yenf(pay)+'\n収支：'+sg(pay-stake)+'\n経費合計：'+yenf(cost)+(cost?'\n経費を引いた収支：'+sg(pay-stake-cost):'')+'\n回収率：'+roi.toFixed(1)+'%\n的中：'+hit+'件（'+(hit/rows.length*100).toFixed(0)+'%）';
+  const stake=rows.reduce((a,r)=>a+r.stake,0),pay=rows.reduce((a,r)=>a+r.payout,0),cost=rows.reduce((a,r)=>a+(r.cost||0),0),hit=rows.filter(r=>r.payout>0).length;
+  const roi=stake>0?pay/stake*100:0,bal=pay-stake;
+  const sg=n=>(n>0?'+':n<0?'−':'')+yenf(Math.abs(n));
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
+  const hero=el('div','lg-hero');hero.appendChild(el('small','','収支（払戻金 − 掛金）'));hero.appendChild(el('b',bal>0?'pos':bal<0?'neg':'',sg(bal)));
+  sum.appendChild(hero);
+  const g=el('div','lg-grid');
+  [['掛金合計',yenf(stake)],['払戻金合計',yenf(pay)],['回収率',roi.toFixed(1)+'%'],['的中',hit+'/'+rows.length+'件（'+(hit/rows.length*100).toFixed(0)+'%）'],['経費合計',yenf(cost)],['経費を引いた収支',sg(bal-cost)]].forEach(([k,v])=>{const d=el('div');d.appendChild(el('small','',k));d.appendChild(el('b','',v));g.appendChild(d);});
+  sum.appendChild(g);
   rows.slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id)).forEach(r=>{
-   const d=document.createElement('div');d.className='link-row';
-   const l=document.createElement('div'),st=document.createElement('strong'),sm=document.createElement('small');
-   st.textContent=r.date.slice(5).replace('-','/')+' '+(r.race||'（レース名なし）');
-   const bal=r.payout-r.stake;
-   sm.textContent='掛金'+yenf(r.stake)+' → 払戻金'+yenf(r.payout)+'（'+(bal>=0?'+':'−')+yenf(Math.abs(bal))+'）'+(r.cost?'　経費'+yenf(r.cost):'');
-   l.appendChild(st);l.appendChild(sm);
-   const b=document.createElement('button');b.className='btn btn-secondary';b.style.cssText='width:auto;margin:0;padding:6px 12px;font-size:12px';b.textContent='削除';
-   b.addEventListener('click',()=>{rows=rows.filter(x=>x.id!==r.id);save();render();});
-   d.appendChild(l);d.appendChild(b);list.appendChild(d);
+   const d=el('div','lg-row'),bl=r.payout-r.stake;
+   const top=el('div','lg-top');top.appendChild(el('span','',r.date.slice(5).replace('-','/')));top.appendChild(document.createTextNode(r.race||'（レース名なし）'));
+   d.appendChild(top);d.appendChild(el('div','lg-bal '+(bl>0?'pos':bl<0?'neg':''),sg(bl)));
+   d.appendChild(el('div','lg-sub','掛金'+yenf(r.stake)+' → 払戻金'+yenf(r.payout)+(r.cost?'　経費'+yenf(r.cost):'')));
+   const b=el('button','lg-del','削除');b.addEventListener('click',()=>{rows=rows.filter(x=>x.id!==r.id);save();render();});
+   d.appendChild(b);list.appendChild(d);
   });
  }
  let RACES=[];
@@ -750,10 +772,10 @@ document.getElementById('save').addEventListener('click',()=>{
 
  $('lgAdd').addEventListener('click',()=>{
   const stake=Math.max(0,Math.floor(Number($('lgStake').value||0))),payout=Math.max(0,Math.floor(Number($('lgPayout').value||0))),cost=Math.max(0,Math.floor(Number($('lgCost').value||0)));
-  if(stake<=0){$('lgSummary').textContent='購入額を入れてください。';return;}
+  if(stake<=0){msg('掛金を入れてください。');return;}
   rows.push({id:String(Date.now())+Math.random().toString(36).slice(2,6),date:$('lgDate').value||today(),race:raceLabel(),stake,payout,cost});
   const ok=save();$('lgStake').value='';$('lgPayout').value='0';$('lgCost').value='';$('lgRace').value='';$('lgNo').value='';render();
-  if(!ok)$('lgSummary').textContent+='\n\n※この端末では保存できませんでした。ページを閉じると消えます。CSVで保存してください。';
+  msg(ok?'記録しました。':'※この端末では保存できませんでした。ページを閉じると消えます。CSVで保存してください。');
  });
  $('lgCsv').addEventListener('click',()=>{
   if(!rows.length)return;
@@ -771,14 +793,14 @@ document.getElementById('save').addEventListener('click',()=>{
    const lines=String(rd.result).replace(/^\ufeff/,'').split(/\r?\n/).filter(x=>x.trim());
    const h=parse(lines[0]||'');const ix=n=>h.indexOf(n);
    const iD=ix('日付'),iR=ix('レース'),iS=ix('掛金'),iP=ix('払戻金'),iC=ix('経費');
-   if(iD<0||iS<0||iP<0){$('lgSummary').textContent='この形式は読めませんでした。列は「日付,レース,掛金,払戻金,経費」にしてください。';return;}
+   if(iD<0||iS<0||iP<0){msg('この形式は読めませんでした。列は「日付,レース,掛金,払戻金,経費」にしてください。');return;}
    let n=0;
    lines.slice(1).forEach(l=>{const c=parse(l);const d=(c[iD]||'').trim(),st=Math.floor(Number(c[iS]||0)),pa=Math.floor(Number(c[iP]||0)),co=iC>=0?Math.floor(Number(c[iC]||0)):0;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!(st>0))return;
     const race=(iR>=0?c[iR]:'')||'';
     if(rows.some(r=>r.date===d&&r.race===race&&r.stake===st&&r.payout===pa))return;
     rows.push({id:String(Date.now())+Math.random().toString(36).slice(2,6),date:d,race:race.trim(),stake:st,payout:Math.max(0,pa||0),cost:Math.max(0,co||0)});n++;});
-   save();render();$('lgSummary').textContent=n+'件を取り込みました。\n\n'+$('lgSummary').textContent;
+   save();render();msg(n+'件を取り込みました。');
    e.target.value='';
   };
   rd.readAsText(f,'utf-8');
