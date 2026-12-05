@@ -1,4 +1,4 @@
-const CACHE_NAME = "uma-ai-shell-v12";
+const CACHE_NAME = "uma-ai-shell-v13";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./value-model.js", "./history-store.js", "./icon-192.png", "./icon-512.png", "./logo-mark.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(FILES)));
