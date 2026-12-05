@@ -175,16 +175,18 @@ input[type=file]::file-selector-button{background:#22324a;color:#fff;border:1px 
 <div class="link-row"><div><strong>最低出走数の比較</strong><small>最低出走数ごとのバックテスト</small></div><a href="./minimum-starts-comparison.html">開く →</a></div></div>
 <div class="section-title">LEDGER</div>
 <div class="card" id="ledgerCard"><h2>収支ノート</h2>
-<p class="stat">買った馬券と払戻を、自分で記録していく帳簿です。このスマホのブラウザの中だけに保存されます（外には送られません）。払い戻しがなかったときは、払戻を0のままにしてください。</p>
+<p class="stat">買った馬券と払戻を、自分で記録していく帳簿です。このスマホのブラウザの中だけに保存されます（外には送られません）。払い戻しがなかったときは、払戻金を0のままにしてください。収支は「払戻金−掛金」で、経費は別に集計します。</p>
 <label for="lgDate">日付</label><input id="lgDate" type="date">
 <label for="lgVenue">会場</label><select id="lgVenue"><option value="">選択</option><option>札幌</option><option>函館</option><option>福島</option><option>新潟</option><option>東京</option><option>中山</option><option>中京</option><option>京都</option><option>阪神</option><option>小倉</option></select><label for="lgNo">レース番号</label><select id="lgNo"><option value="">選択</option><option value="1">1R</option><option value="2">2R</option><option value="3">3R</option><option value="4">4R</option><option value="5">5R</option><option value="6">6R</option><option value="7">7R</option><option value="8">8R</option><option value="9">9R</option><option value="10">10R</option><option value="11">11R</option><option value="12">12R</option></select><label for="lgRace">レース名（自動で入ります。なければ手入力）</label><input id="lgRace" type="text" maxlength="40" placeholder="例：鳴尾記念"><p class="note" id="lgHint" style="margin:6px 0 0">日付・会場・番号を選ぶと、記録済みのレース名が入ります。</p>
-<label for="lgType">券種</label><select id="lgType"><option>単勝</option><option>複勝</option><option>馬連</option><option>ワイド</option><option>馬単</option><option>3連複</option><option>3連単</option><option>枠連</option><option>その他</option></select>
-<label for="lgStake">購入額（円）</label><input id="lgStake" type="number" inputmode="numeric" min="0" step="100" placeholder="500">
-<label for="lgPayout">払戻額（円）</label><input id="lgPayout" type="number" inputmode="numeric" min="0" step="10" value="0">
+
+<label for="lgStake">掛金（円）</label><input id="lgStake" type="number" inputmode="numeric" min="0" step="100" placeholder="500">
+<label for="lgPayout">払戻金（円）</label><input id="lgPayout" type="number" inputmode="numeric" min="0" step="10" value="0">
+<label for="lgCost">経費（円・なければ空欄）</label><input id="lgCost" type="number" inputmode="numeric" min="0" step="10" placeholder="0">
 <button class="primary" id="lgAdd">記録に追加</button>
 <div id="lgSummary" class="result" style="margin-top:14px">まだ記録がありません。</div>
 <div id="lgList" style="margin-top:10px"></div>
-<div class="btn-pair"><button class="btn btn-secondary" id="lgCsv">CSVで保存</button><button class="btn btn-quiet" id="lgClear">全部消す</button></div>
+<div class="btn-pair"><button class="btn btn-secondary" id="lgCsv">CSVで保存</button><button class="btn btn-secondary" id="lgImport">CSVから取り込む</button></div><input id="lgFile" type="file" accept=".csv,text/csv" hidden>
+<button class="btn btn-quiet" id="lgClear">全部消す</button>
 <p class="note">・回収率は、購入額に対する払戻の割合です。100%を超えて初めてプラスです。<br>・数字は自分の記録の集計で、今後の的中や回収を保証するものではありません。</p>
 </div>
 <div class="section-title">DIAGNOSIS</div>
@@ -717,13 +719,15 @@ document.getElementById('save').addEventListener('click',()=>{
   if(!rows.length){sum.textContent='まだ記録がありません。';return;}
   const stake=rows.reduce((a,r)=>a+r.stake,0),pay=rows.reduce((a,r)=>a+r.payout,0),hit=rows.filter(r=>r.payout>0).length;
   const roi=stake>0?pay/stake*100:0;
-  sum.textContent='記録：'+rows.length+'件\n購入額合計：'+yenf(stake)+'\n払戻合計：'+yenf(pay)+'\n収支：'+(pay-stake>=0?'+':'−')+yenf(Math.abs(pay-stake))+'\n回収率：'+roi.toFixed(1)+'%\n的中：'+hit+'件（'+(hit/rows.length*100).toFixed(0)+'%）';
+  const cost=rows.reduce((a,r)=>a+(r.cost||0),0);
+  const sg=n=>(n>=0?'+':'−')+yenf(Math.abs(n));
+  sum.textContent='記録：'+rows.length+'件\n掛金合計：'+yenf(stake)+'\n払戻金合計：'+yenf(pay)+'\n収支：'+sg(pay-stake)+'\n経費合計：'+yenf(cost)+(cost?'\n経費を引いた収支：'+sg(pay-stake-cost):'')+'\n回収率：'+roi.toFixed(1)+'%\n的中：'+hit+'件（'+(hit/rows.length*100).toFixed(0)+'%）';
   rows.slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id)).forEach(r=>{
    const d=document.createElement('div');d.className='link-row';
    const l=document.createElement('div'),st=document.createElement('strong'),sm=document.createElement('small');
    st.textContent=r.date.slice(5).replace('-','/')+' '+(r.race||'（レース名なし）');
    const bal=r.payout-r.stake;
-   sm.textContent=r.type+'　購入'+yenf(r.stake)+' → 払戻'+yenf(r.payout)+'（'+(bal>=0?'+':'−')+yenf(Math.abs(bal))+'）';
+   sm.textContent='掛金'+yenf(r.stake)+' → 払戻金'+yenf(r.payout)+'（'+(bal>=0?'+':'−')+yenf(Math.abs(bal))+'）'+(r.cost?'　経費'+yenf(r.cost):'');
    l.appendChild(st);l.appendChild(sm);
    const b=document.createElement('button');b.className='btn btn-secondary';b.style.cssText='width:auto;margin:0;padding:6px 12px;font-size:12px';b.textContent='削除';
    b.addEventListener('click',()=>{rows=rows.filter(x=>x.id!==r.id);save();render();});
@@ -745,18 +749,39 @@ document.getElementById('save').addEventListener('click',()=>{
  $('lgDate').value=today();
 
  $('lgAdd').addEventListener('click',()=>{
-  const stake=Math.max(0,Math.floor(Number($('lgStake').value||0))),payout=Math.max(0,Math.floor(Number($('lgPayout').value||0)));
+  const stake=Math.max(0,Math.floor(Number($('lgStake').value||0))),payout=Math.max(0,Math.floor(Number($('lgPayout').value||0))),cost=Math.max(0,Math.floor(Number($('lgCost').value||0)));
   if(stake<=0){$('lgSummary').textContent='購入額を入れてください。';return;}
-  rows.push({id:String(Date.now())+Math.random().toString(36).slice(2,6),date:$('lgDate').value||today(),race:raceLabel(),type:$('lgType').value,stake,payout});
-  const ok=save();$('lgStake').value='';$('lgPayout').value='0';$('lgRace').value='';$('lgNo').value='';render();
+  rows.push({id:String(Date.now())+Math.random().toString(36).slice(2,6),date:$('lgDate').value||today(),race:raceLabel(),stake,payout,cost});
+  const ok=save();$('lgStake').value='';$('lgPayout').value='0';$('lgCost').value='';$('lgRace').value='';$('lgNo').value='';render();
   if(!ok)$('lgSummary').textContent+='\n\n※この端末では保存できませんでした。ページを閉じると消えます。CSVで保存してください。';
  });
  $('lgCsv').addEventListener('click',()=>{
   if(!rows.length)return;
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const lines=[['日付','レース','券種','購入額','払戻額'].join(',')].concat(rows.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>[r.date,q(r.race),r.type,r.stake,r.payout].join(',')));
+  const lines=[['日付','レース','掛金','払戻金','収支','経費'].join(',')].concat(rows.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>[r.date,q(r.race),r.stake,r.payout,r.payout-r.stake,r.cost||0].join(',')));
   const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='quiet-odds-ledger.csv';document.body.appendChild(a);a.click();a.remove();
+ });
+ $('lgImport').addEventListener('click',()=>$('lgFile').click());
+ $('lgFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+   const parse=line=>{const o=[];let c='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(q){if(ch=='"'&&line[i+1]=='"'){c+='"';i++;}else if(ch=='"')q=false;else c+=ch;}else if(ch=='"')q=true;else if(ch==','){o.push(c);c='';}else c+=ch;}o.push(c);return o;};
+   const lines=String(rd.result).replace(/^\ufeff/,'').split(/\r?\n/).filter(x=>x.trim());
+   const h=parse(lines[0]||'');const ix=n=>h.indexOf(n);
+   const iD=ix('日付'),iR=ix('レース'),iS=ix('掛金'),iP=ix('払戻金'),iC=ix('経費');
+   if(iD<0||iS<0||iP<0){$('lgSummary').textContent='この形式は読めませんでした。列は「日付,レース,掛金,払戻金,経費」にしてください。';return;}
+   let n=0;
+   lines.slice(1).forEach(l=>{const c=parse(l);const d=(c[iD]||'').trim(),st=Math.floor(Number(c[iS]||0)),pa=Math.floor(Number(c[iP]||0)),co=iC>=0?Math.floor(Number(c[iC]||0)):0;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!(st>0))return;
+    const race=(iR>=0?c[iR]:'')||'';
+    if(rows.some(r=>r.date===d&&r.race===race&&r.stake===st&&r.payout===pa))return;
+    rows.push({id:String(Date.now())+Math.random().toString(36).slice(2,6),date:d,race:race.trim(),stake:st,payout:Math.max(0,pa||0),cost:Math.max(0,co||0)});n++;});
+   save();render();$('lgSummary').textContent=n+'件を取り込みました。\n\n'+$('lgSummary').textContent;
+   e.target.value='';
+  };
+  rd.readAsText(f,'utf-8');
  });
  $('lgClear').addEventListener('click',()=>{
   if(!rows.length)return;
