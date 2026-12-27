@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>チャットを開いています…</title>
+</head>
+<body style="font-family: sans-serif; text-align: center; padding-top: 40px;">
+<p>チャットを開いています…</p>
+<p><a id="go" href="#">自動で開かない場合はここをタップ</a></p>
+<script>
+  var t = new URLSearchParams(location.search).get('to');
+  if (t) {
+    document.getElementById('go').href = t;
+    location.href = t;
+  }
+</script>
+</body>
+</html>
